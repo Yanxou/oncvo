@@ -17,5 +17,9 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: '.'
+      # The artifact metadata API can lag a moment behind the upload;
+      # without this pause deploy-pages@v4 may see zero artifacts.
+      - name: Wait for artifact metadata
+        run: sleep 10
       - uses: actions/deploy-pages@v4
         id: deployment
