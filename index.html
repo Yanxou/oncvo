@@ -157,11 +157,12 @@ h2{ font-size:clamp(30px,4vw,44px); }
 .nav a.active{ color:var(--ink); background:var(--pink-soft); font-weight:600; }
 .header-actions{ display:flex; align-items:center; gap:10px; }
 .lang{ display:flex; align-items:center; gap:2px; padding:4px; border:1px solid var(--line); border-radius:999px; background:var(--paper); }
-.lang button{ padding:5px 11px; border-radius:999px; font-size:12px; font-weight:700; color:var(--ink-faint); transition:all .2s; }
+.lang button{ -webkit-appearance:none; appearance:none; padding:5px 11px; border-radius:999px; font-size:12px; font-weight:700; color:var(--ink-faint); transition:all .2s; }
 .lang button.on{ background:var(--mint-soft); color:var(--ink); }
 .icon-btn{
+  -webkit-appearance:none; appearance:none; padding:0;
   width:40px; height:40px; border-radius:12px; border:1px solid var(--line);
-  background:var(--paper); display:grid; place-items:center; flex-shrink:0; transition:background .2s, border-color .2s;
+  background:var(--paper); color:var(--ink); display:grid; place-items:center; flex-shrink:0; transition:background .2s, border-color .2s;
 }
 .icon-btn:hover{ background:var(--pink-soft); border-color:var(--pink); }
 .icon-btn svg{ width:18px; height:18px; }
@@ -203,7 +204,8 @@ h2{ font-size:clamp(30px,4vw,44px); }
 }
 .search-box:focus-within{ box-shadow:0 0 0 3px rgba(246,198,216,.55); }
 .search-box svg{ width:18px; height:18px; color:var(--ink-faint); flex-shrink:0; }
-.search-box input{ flex:1; min-width:0; border:0; background:none; outline:none; font-size:15px; color:var(--ink); }
+/* 16px 是 iOS Safari 的门槛：小于它聚焦输入框会自动放大页面且失焦后不缩回 */
+.search-box input{ -webkit-appearance:none; appearance:none; flex:1; min-width:0; border:0; background:none; outline:none; font-size:16px; color:var(--ink); }
 .search-box input::placeholder{ color:var(--ink-faint); }
 .search-clear{ width:32px; height:32px; border-radius:50%; display:none; place-items:center; color:var(--ink-faint); font-size:17px; flex-shrink:0; }
 .search-clear.show{ display:grid; }
@@ -347,16 +349,21 @@ mark.hit-hl{
   display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; min-height:2.9em;
 }
 .bookmark{
+  -webkit-appearance:none; appearance:none; padding:0; border:0;
   position:absolute; top:14px; right:14px; width:32px; height:32px; border-radius:50%;
-  background:var(--cream-2); display:grid; place-items:center; color:var(--ink-soft);
+  background:var(--cream-2); display:grid; place-items:center; color:var(--ink);
   transition:transform .2s, background .2s, color .2s; z-index:2;
 }
 .bookmark:hover{ transform:scale(1.08); }
-.bookmark svg{ width:16px; height:16px; }
+/* iOS Safari 会把 button 内 SVG 的 stroke="currentColor" 解析成透明，
+   必须用 CSS 显式给色，否则全站书签图标看着像消失 */
+.bookmark svg{ width:18px; height:18px; stroke:var(--ink); }
 .bookmark.on{ background:var(--pink-soft); color:#B75C86; }
-.bookmark.on svg{ fill:currentColor; }
+.bookmark.on svg{ fill:#B75C86; stroke:#B75C86; }
 [data-theme="dark"] .bookmark.on{ color:#F0A8C6; }
-.site-card .bookmark{ top:7px; right:7px; width:24px; height:24px; }
+[data-theme="dark"] .bookmark.on svg{ fill:#F0A8C6; stroke:#F0A8C6; }
+.site-card .bookmark{ top:7px; right:7px; width:26px; height:26px; }
+.site-card .bookmark svg{ width:16px; height:16px; }
 
 /* ---------- 教程 ---------- */
 .tut-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:18px; }
@@ -405,10 +412,19 @@ mark.hit-hl{
 }
 .poem-watermark .wm-col{
   writing-mode:vertical-rl; text-orientation:upright;
-  font-family:"STXingkai","华文行楷","LiSu","隶书","STKaiti","Kaiti SC","KaiTi","楷体","Songti SC","SimSun",serif;
-  font-size:clamp(22px,3vw,32px); line-height:1.55; letter-spacing:.12em;
+  /* 书法字体优先；桌面有行楷/隶书，Windows 有楷体 */
+  font-family:"STXingkai","华文行楷","LiSu","隶书","KaiTi","楷体","STKaiti","Kaiti SC","Songti SC","SimSun",serif;
+  font-size:clamp(22px,3vw,32px); font-weight:600; line-height:1.55; letter-spacing:.12em;
   white-space:nowrap; flex-shrink:0;
   transform:rotate(-5deg); transform-origin:center center;
+}
+/* iOS Safari 没有行楷/隶书，且会把繁体字 fallback 成系统正文字体。
+   用它才有 Kaiti TC/SC（楷体）+ Songti TC（宋体）；极细描边补回毛笔笔意。 */
+@supports (-webkit-touch-callout: none){
+  .poem-watermark .wm-col{
+    font-family:"Kaiti TC","Kaiti SC","STKaiti","Songti TC","Songti SC",serif;
+    -webkit-text-stroke:.35px currentColor;
+  }
 }
 .poem-watermark .wm-col span{ display:block; }
 /* 正文收进中间带，避开两侧水印 */
@@ -635,6 +651,10 @@ footer{ border-top:1px solid var(--line); padding:44px 0 34px; }
   .header-inner{ gap:12px; }
   .brand-text strong{ font-size:15px; }
   .header-cta{ display:none; }
+  /* 手机端把吸顶栏的两个图标按钮放大到 44px 触控尺寸 */
+  .header-actions{ gap:8px; }
+  .icon-btn,.menu-btn{ width:44px; height:44px; border-radius:14px; }
+  .icon-btn svg,.menu-btn svg{ width:22px; height:22px; }
   section{ padding:70px 0; }
   .hero{ padding:52px 0 66px; }
   .hero-stats{ gap:22px; }
@@ -725,7 +745,7 @@ footer{ border-top:1px solid var(--line); padding:44px 0 34px; }
       <div class="search-wrap">
         <div class="search-box">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5 17 17"/></svg>
-          <input type="search" id="search-input" autocomplete="off" data-i18n-ph="hero.searchPh" placeholder="搜站点、教程、诗句或单词…" aria-label="搜索">
+          <input type="text" inputmode="search" id="search-input" autocomplete="off" data-i18n-ph="hero.searchPh" placeholder="搜站点、教程、诗句或单词…" aria-label="搜索">
           <button class="search-clear" id="search-clear" type="button" aria-label="清空搜索">×</button>
         </div>
         <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果"></div>
@@ -7956,6 +7976,7 @@ function highlightTextNodes(root, q){
 }
 /* 搜索结果统一跳转：单词走高亮词笺，其余走弹层；两处都在落地后补文字高亮 */
 function gotoHit(h, q){
+  searchInput.blur(); /* iOS 失焦后把聚焦时放大的页面还原 */
   if(h.kind === "word"){
     showWord(h.id, true);
     highlightTextNodes(document.querySelector("#word-set .word-item.is-hit") || document.getElementById("word-set"), q);
@@ -8013,10 +8034,28 @@ searchInput.addEventListener("keydown", e => {
   }
   if(e.key === "Escape"){ searchResults.classList.remove("show"); searchInput.blur(); }
 });
-searchClear.addEventListener("click", () => { searchInput.value = ""; runSearch(); searchInput.focus(); });
+searchClear.addEventListener("click", () => { searchInput.value = ""; runSearch(); searchInput.blur(); });
 document.addEventListener("click", e => {
   if(!e.target.closest(".search-wrap")) searchResults.classList.remove("show");
 });
+/* iOS Safari 聚焦输入框时会临时放大 viewport，失焦后偶尔不缩回。
+   用 visualViewport 实测缩放：输入结束后若仍 >1，把页面拉回 1:1。
+   只在确实放大时动，避免干扰用户自己捏合缩放。 */
+if(window.visualViewport){
+  let zoomTimer = null;
+  const restoreZoom = () => {
+    clearTimeout(zoomTimer);
+    zoomTimer = setTimeout(() => {
+      const vv = window.visualViewport, meta = document.querySelector('meta[name="viewport"]');
+      if(vv && meta && vv.scale > 1.01){
+        const orig = meta.content;
+        meta.setAttribute("content", orig + ", maximum-scale=1");
+        setTimeout(() => meta.setAttribute("content", orig), 120);
+      }
+    }, 240);
+  };
+  searchInput.addEventListener("blur", restoreZoom);
+}
 
 /* ============================================================
    9. 主题 / 语言 / 表单 / 菜单 / 滚动
