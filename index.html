@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="ONCVO 安可屋 — 分享常用、有趣、好用的各类网站，另有技术教程、诗词分享与每日单词。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFFDF8'/%3E%3Cpath d='M12 40c8-12 16-12 24 0 5 7 10 8 16 3' fill='none' stroke='%23427D68' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M20 20h24M32 14v32M23 30h18' fill='none' stroke='%23342F3C' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='47' cy='21' r='4' fill='%23C8794E'/%3E%3C/svg%3E">
 <title>ONCVO 安可屋 · 常用、有趣、好用的网站</title>
 <style>
 /* ============================================================
@@ -418,6 +419,9 @@ mark.hit-hl{
   transform:rotate(-5deg); transform-origin:center center;
 }
 .poem-watermark .wm-col span{ display:block; }
+/* 两侧水印一高一低错开，避免像对称装饰；右组（DOM 第一列）偏上，左组偏下 */
+.poem-watermark .wm-col:first-child{ transform:translateY(-14px) rotate(-5deg); }
+.poem-watermark .wm-col:last-child{ transform:translateY(14px) rotate(-5deg); }
 /* 正文收进中间带，避开两侧水印 */
 .poem-ink{ position:relative; z-index:2; padding-inline:clamp(14px,9%,52px); }
 .poem-seal{ z-index:3; }
@@ -559,8 +563,8 @@ footer{ border-top:1px solid var(--line); padding:44px 0 34px; }
 @keyframes popIn{ from{ opacity:0; transform:translateY(18px) scale(.98); } to{ opacity:1; transform:none; } }
 .modal-close{ position:absolute; top:20px; right:20px; width:36px; height:36px; border-radius:50%; background:var(--cream-2); display:grid; place-items:center; font-size:18px; color:var(--ink-soft); }
 .modal-close:hover{ background:var(--pink-soft); color:var(--ink); }
-.modal-save{ position:absolute; top:20px; right:64px; }
-.modal-save svg{ width:16px; height:16px; }
+.modal-save{ position:absolute; top:20px; right:64px; width:36px; height:36px; border-radius:11px; }
+.modal-save svg{ width:15px; height:15px; }
 .modal-save.on{ background:var(--pink-soft); color:#B75C86; }
 .modal-save.on svg{ fill:currentColor; }
 [data-theme="dark"] .modal-save.on{ color:#F0A8C6; }
@@ -568,7 +572,7 @@ footer{ border-top:1px solid var(--line); padding:44px 0 34px; }
 .modal h2{ font-size:clamp(24px,3.4vw,34px); margin-bottom:10px; }
 .modal .date{ font-size:12.5px; color:var(--ink-faint); margin-bottom:24px; }
 .modal-end{ margin-top:28px; padding-top:20px; border-top:1px solid var(--line); font-size:13px; color:var(--ink-faint); }
-/* 弹层按钮组：「打开官网 ↗」(仅站点) 与「定位原文」并排；后者关掉浮层，站内定位到该条 */
+/* 弹层按钮组：「打开官网」(仅站点) 与「定位原文」并排；后者关掉浮层，站内定位到该条 */
 .modal-actions{ margin-top:24px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
 .modal-actions .g-host{ margin-left:0; }
 .g-source{
@@ -668,7 +672,8 @@ footer{ border-top:1px solid var(--line); padding:44px 0 34px; }
   .form .btn{ width:100%; }
   .sticky-note{ right:-6px; bottom:-16px; padding:10px 13px; max-width:170px; }
   .modal-card{ padding:36px 22px; border-radius:24px; }
-  .modal-save{ right:60px; }
+  .modal-save{ right:60px; width:36px; height:36px; border-radius:11px; }
+  .modal-save svg{ width:15px; height:15px; }
   .doc .pair{ grid-template-columns:1fr; }
   .poem-paper{ padding:32px 22px; }
   .poem-paper::before,.poem-paper::after{ display:none; }
@@ -816,7 +821,7 @@ footer{ border-top:1px solid var(--line); padding:44px 0 34px; }
         <span class="eyebrow" data-i18n="tuts.eyebrow">THE NOTEBOOK</span>
         <h2 data-i18n="tuts.title">渡浪诀</h2>
       </div>
-      <p class="lede" data-i18n="tuts.desc">偏前端与静态站点的小教程，都能直接照着做。打开任意一篇会自动记下已读。</p>
+      <p class="lede" data-i18n="tuts.desc">从前端到工具、从静态站点到折腾笔记，都是能照着做的小教程。打开任意一篇会自动记下已读。</p>
     </div>
     <div class="filters reveal" id="tut-filters"></div>
     <div class="progress-wrap reveal">
@@ -836,7 +841,7 @@ footer{ border-top:1px solid var(--line); padding:44px 0 34px; }
         <span class="eyebrow" data-i18n="poems.eyebrow">A LINE TO KEEP</span>
         <h2 data-i18n="poems.title">观浪诀</h2>
       </div>
-      <p class="lede" data-i18n="poems.desc">从《全唐诗》里挑的千首绝句。每天随机一首，也可以自己翻。</p>
+      <p class="lede" data-i18n="poems.desc">从《全唐诗》里捞一千首绝句，二十字里收着一场月、一程山水。每天随机一首，也可以自己翻。</p>
     </div>
     <div class="poem-stage reveal" id="poem-stage">
       <div class="v-sign" data-i18n="poems.sign">安可屋 · 偶录</div>
@@ -1047,12 +1052,12 @@ const I18N = {
     "sites.emptySaved":"还没有收藏的站点。点卡片右上角的书签，就能存到这里。",
     "sites.visit":"打开官网",
     "tuts.eyebrow":"THE NOTEBOOK","tuts.title":"渡浪诀",
-    "tuts.desc":"偏前端与静态站点的小教程，都能直接照着做。打开任意一篇会自动记下已读。",
+    "tuts.desc":"从前端到工具、从静态站点到折腾笔记，都是能照着做的小教程。打开任意一篇会自动记下已读。",
     "tuts.all":"全部","tuts.saved":"收藏","tuts.read":"已读","tuts.progress":"阅读进度",
     "tuts.empty":"这个分类还在写，先看看别的吧。","tuts.emptySaved":"还没有收藏的教程。",
     "tuts.open":"读全文 →","tuts.readMark":"已读",
     "poems.eyebrow":"A LINE TO KEEP","poems.title":"观浪诀",
-    "poems.desc":"从《全唐诗》里挑的千首绝句。每天随机一首，也可以自己翻。",
+    "poems.desc":"从《全唐诗》里捞一千首绝句，二十字里收着一场月、一程山水。每天随机一首，也可以自己翻。",
     "poems.next":"下一首 →","poems.prev":"← 上一首","poems.random":"随手一首 ↻","poems.add":"收进书签","poems.remove":"移出书签",
     "poems.all":"全部","poems.saved":"收藏","poems.notes":"有解读","poems.emptySaved":"还没有收藏的诗。点「收进书签」，就能存到这里。",
     "poems.sign":"安可屋 · 偶录","poems.today":"今日一首","poems.pick":"随手一首","poems.badge":"诗词",
@@ -1106,7 +1111,7 @@ const I18N = {
     "cat.fun":"有趣收藏",
     "tcat.frontend":"前端基础","tcat.tooling":"工具链","tcat.static":"静态站点",
     "level.beginner":"入门","level.advanced":"进阶",
-    "guide.cat":"分类","guide.visit":"打开官网 ↗",
+    "guide.cat":"分类","guide.visit":"打开官网",
     "guide.disclaimer":"以上为示例介绍：功能、界面与政策可能变化，请以官网为准。链接仅在你点击时打开。",
     "modal.end":"谢谢读到这里 · ONCVO 安可屋",
     "modal.source":"定位原文","modal.sourceHint":"回到页面中找到这一条",
@@ -1135,12 +1140,12 @@ const I18N = {
     "sites.emptySaved":"Nothing saved yet. Tap the bookmark on a card to keep it here.",
     "sites.visit":"Visit site",
     "tuts.eyebrow":"THE NOTEBOOK","tuts.title":"Cross the Waves",
-    "tuts.desc":"Short, hands-on notes on frontend work and static sites. Opening one marks it as read.",
+    "tuts.desc":"Hands-on notes on frontend, tooling, static sites and small experiments — all meant to try yourself. Opening one marks it as read.",
     "tuts.all":"All","tuts.saved":"Saved","tuts.read":"Read","tuts.progress":"Reading progress",
     "tuts.empty":"Still writing this one — try another column.","tuts.emptySaved":"No tutorials saved yet.",
     "tuts.open":"Read →","tuts.readMark":"Read",
     "poems.eyebrow":"A LINE TO KEEP","poems.title":"Watch the Waves",
-    "poems.desc":"A thousand quatrains drawn from the Complete Tang Poems. One at random each day — or browse freely.",
+    "poems.desc":"A thousand quatrains gleaned from the Complete Tang Poems — a moonlit night, a stretch of river, all held in twenty words. One at random each day, or browse freely.",
     "poems.next":"Next →","poems.prev":"← Prev","poems.random":"Surprise me ↻","poems.add":"Keep this poem","poems.remove":"Remove from saved",
     "poems.all":"All","poems.saved":"Saved","poems.notes":"With notes","poems.emptySaved":"Nothing kept yet. Tap Keep this poem to save one here.",
     "poems.sign":"ONCVO · NOTES","poems.today":"POEM OF THE DAY","poems.pick":"A PICK FROM THE SHELF","poems.badge":"Poem",
@@ -1194,7 +1199,7 @@ const I18N = {
     "cat.fun":"Fun & curious",
     "tcat.frontend":"Frontend","tcat.tooling":"Tooling","tcat.static":"Static sites",
     "level.beginner":"Beginner","level.advanced":"Advanced",
-    "guide.cat":"Category","guide.visit":"Open site ↗",
+    "guide.cat":"Category","guide.visit":"Open site",
     "guide.disclaimer":"Sample note: features, UI and policies may change — check the official site. The link opens only when you click it.",
     "modal.end":"Thanks for reading · ONCVO",
     "modal.source":"Locate on page","modal.sourceHint":"Jump to this item on the page",
@@ -7884,7 +7889,7 @@ function closeModal(){
 }
 /* 弹层「定位原文」：关掉浮层，回到站内该条目的完整呈现处并高亮。
    站点 / 教程切回「全部」并翻到它所在的那一页；诗切到该首并滚到诗笺。
-   按钮组里另有「打开官网 ↗」外链（仅站点），两者不冲突：一个去外部原站，一个回页面里看这一条。 */
+   按钮组里另有「打开官网」外链（仅站点），两者不冲突：一个去外部原站，一个回页面里看这一条。 */
 function flashEl(el){
   if(!el) return;
   el.classList.remove("is-flash"); void el.offsetWidth; el.classList.add("is-flash");
@@ -7992,7 +7997,9 @@ function runSearch(){
   const groups = [
     ["sites", t("search.sites"), SITES, "site", s => s.name],
     ["tuts", t("search.tuts"), TUTS, "tut", x => x[lang].title],
-    ["poems", t("search.poems"), POEMS, "poem", p => p.enTitle || p.titleShort || p.title],
+    // 诗词默认显示中文标题；只有查询词确实命中英文标题时才改用英文，避免中文搜索结果里冒出英文
+    ["poems", t("search.poems"), POEMS, "poem", p =>
+      (p.enTitle && (p.enTitle || "").toLowerCase().includes(q)) ? p.enTitle : (p.titleShort || p.title)],
     ["words", t("search.words"), WORDS, "word", x => x.w]
   ];
   searchHits = [];
