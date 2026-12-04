@@ -419,9 +419,14 @@ mark.hit-hl{
   transform:rotate(-5deg); transform-origin:center center;
 }
 .poem-watermark .wm-col span{ display:block; }
-/* 两侧水印一高一低错开，避免像对称装饰；右组（DOM 第一列）偏上，左组偏下 */
-.poem-watermark .wm-col:first-child{ transform:translateY(-14px) rotate(-5deg); }
-.poem-watermark .wm-col:last-child{ transform:translateY(14px) rotate(-5deg); }
+/* 水印四句高低交错而非逐级下降：第 1 句最高，第 3 句介于 1、2 之间，第 4 句最低；
+   错落中保留从右往左的阅读引导 */
+.poem-watermark .wm-col:first-child{ transform:rotate(-5deg); }
+.poem-watermark .wm-col:last-child{ transform:rotate(-5deg); }
+.poem-watermark .wm-col:last-child span:first-child{ transform:translateY(-16px); } /* 句 1 最高 */
+.poem-watermark .wm-col:first-child span:first-child{ transform:translateY(-6px); } /* 句 3 介于 1、2 */
+.poem-watermark .wm-col:last-child span:last-child{ transform:translateY(4px); }    /* 句 2 */
+.poem-watermark .wm-col:first-child span:last-child{ transform:translateY(16px); }  /* 句 4 最低 */
 /* 正文收进中间带，避开两侧水印 */
 .poem-ink{ position:relative; z-index:2; padding-inline:clamp(14px,9%,52px); }
 .poem-seal{ z-index:3; }
