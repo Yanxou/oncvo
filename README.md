@@ -1,7 +1,7 @@
 # ONCVO 安可屋 · 网站设计与维护说明
 
-> 适用版本：2026-12-04 交付版（2026-12-04 晚间合并旧「指浪诀」导航站 586 条收录）
-> 交付物：`index.html`（单文件，约 0.96 MB / 约 8000 行）、`poems-data.json`（约 364 KB / 1000 首）、`words-data.json`（约 521 KB / 4352 词）
+> 适用版本：2026-12-04 交付版（2026-12-04 晚间合并旧「指浪诀」导航站 586 条收录，并补齐 V 手势 / favicon / 水印错落 / Pages 部署）
+> 交付物：`index.html`（单文件，约 1.25 MB / 约 8300 行）、`poems-data.json`（约 356 KB / 1000 首）、`words-data.json`（约 509 KB / 4352 词）
 > 阅读对象：接手维护的人。不需要构建工具、不需要装依赖，一个文本编辑器 + 一个浏览器就够。
 > **行号会漂移，不要照行号找**；统一用「定位关键字」在文件里搜索。
 > **数据来源**：指浪诀板块的 586 条站点由旧导航站 `bookmarks.json` 迁入，每条中英介绍逐条撰写；原 20 个中文分类映射为英文 slug，字典键 `cat.<slug>` 中英各一条。
@@ -23,7 +23,7 @@
 
 **卷号**（CSS `.eyebrow::after`，中英两套规则必须一起改）：指浪诀=卷一 / 渡浪诀=卷二 / 观浪诀=卷三 / **拾浪诀=卷四** / 关于=卷五 / 联系=卷六；英文对应 `VOL. I` … `VOL. VI`。曾漏掉 `#words` 的中文规则，导致「关于」错占卷四，别再漏。
 
-外加：中英双语、全局搜索、收藏 / 已读 / 阅读进度、**站点与教程分页**、深浅主题、手机适配、武侠风视觉（印章、竖排题签、朱砂色）、以及「指浪」按钮——随机抽一个收录站，**先弹介绍卡片，由访问者决定是否前往**；**站点卡片点整卡开介绍弹层、点站名标题或网址才直接跳官网**，不再有底部「看介绍 / 打开官网」按钮。
+外加：中英双语、全局搜索、收藏 / 已读 / 阅读进度、**站点与教程分页**、深浅主题、手机适配、武侠风视觉（印章、竖排题签、朱砂色）、以及「指浪」按钮——随机抽一个收录站，**先弹介绍卡片，由访问者决定是否前往**；手机端还可在页面空白处**手画一个 V 手势**唤起同一个「指浪」弹卡（见 2.11）；**站点卡片点整卡开介绍弹层、点站名标题或网址才直接跳官网**，不再有底部「看介绍 / 打开官网」按钮。站点图标（favicon）是内嵌的 SVG data URI，不请求外部文件（见 2.1）。
 
 **不是什么**：不是博客系统，没有后台、没有数据库、没有登录、没有评论、没有跨设备同步、没有任何网络请求。联系表单只在页面内给一句反馈，不发送也不保存数据。单词模块也**不调用任何在线词典 API**。
 
@@ -39,6 +39,7 @@
 
 - 无 CDN、无远程字体、无远程图片、无统计 / 追踪脚本
 - 无 `fetch()` / `XMLHttpRequest` / `@import`
+- 站点图标（favicon）是 `<head>` 里那行 `<link rel="icon" href="data:image/svg+xml,...">` 的**内嵌 SVG**（米白圆角底 + 薄荷屋顶 + 深灰墙体 + 朱砂小门，即「安可屋」的小屋图形），**不读任何 .ico / .svg 文件**。要换图标就改这行 data URI；别拆成外部文件，也别在浏览器里看到旧图标就以为没改——标签页 favicon 有缓存，强刷或新开标签才更新。
 - 站点外链只是静态 `<a>`，**只有访问者点击才打开**，且统一带 `target="_blank" rel="noopener noreferrer"`
 
 理由：双击 `index.html` 就能离线打开，丢到任意静态托管也能跑，不依赖第三方服务是否活着、不产生隐私外发。
@@ -47,7 +48,7 @@
 
 ### 2.2 一切文案走双语字典
 
-界面文案集中在 `I18N.zh` / `I18N.en`（各 146 个键，必须成对）。四种用法：
+界面文案集中在 `I18N.zh` / `I18N.en`（各 163 个键，必须成对）。四种用法：
 
 | 位置 | 写法 | 注入方式 |
 |---|---|---|
@@ -128,6 +129,7 @@ gap  = (卡宽 + 最宽诗句宽) / 2 - 水印列宽
 - `resize` 时重算间距与字号；CSS 里的 `gap:140px` 只是**无 JS 时的兜底值**。
 - 有 `preface` 时，序文会把正文下推，水印用 `translateY()` 改为与 `#poem-lines` **竖向齐平**；无序时维持整卡居中。
 - 序文模块 `.poem-preface` 有不透明 `--paper` 纸底，用来压住水印保证可读；弹层内的 `.g-preface` 保持透明（弹层没有水印）。
+- **四句要高低错开，但不是逐级下降**：DOM 里左列装第 3、4 句、右列装第 1、2 句（`wcol(wl.slice(2)) + wcol(wl.slice(0,2))`）。错位写在 `.wm-col span` 上而非列上（列只保留 `rotate(-5deg)`），用四个具体选择器分别定位：第 1 句 `translateY(-16px)`（最高）、第 3 句 `-6px`、第 2 句 `+4px`、第 4 句 `+16px`（最低）。即第 3 句比第 1 句低、比第 2 句高，读起来是从右往左的错落而非楼梯。**别改回整列的 `first-child`/`last-child` 平移**（那样 1、2 句同高，看不出逐句错落），也别做成 1→2→3→4 严格递减。位移挂在 `span` 上，不参与 `alignWatermark()` 的列宽 / 定位测量。
 
 **已被否掉的两版，不要退回去**：`justify-content:center + 固定 gap`（宽度一大 gap 封顶就冻结，水印簇拥诗句）、`space-between + padding`（贴边，不居中）。
 
@@ -148,11 +150,13 @@ gap  = (卡宽 + 最宽诗句宽) / 2 - 水印列宽
 ### 2.9 搜索下拉的层叠 与 弹层「定位原文」
 
 - **搜索下拉必须浮在所有卷之上**：Hero 与每一卷都用 `.wrap{ position:relative; z-index:1 }`，各自是独立的层叠上下文；DOM 靠后的卷（指浪诀…）会盖住向下溢出的 `.search-results`。所以单独写了 `#home > .wrap{ z-index:5; }`——高于所有卷(1)，仍低于 sticky header(50)、详情弹层(100)、阅读进度(120)。**别为了「统一」删掉它，也别把所有卷的 `.wrap` 一起抬高**（那只是把问题推给弹层 / 页头）。搜索结果越多下拉越高、越容易伸进第一卷，这条不能省；已用 `elementsFromPoint` 做过对照：把 z-index 退回 1 就复现遮挡。
-- **弹层「定位原文」= 站内定位**：`viewSource()` 关掉浮层，切回「全部」并翻到该条所在页（站点 / 教程按该条在 `SITES` / `TUTS` 里的下标算 `Math.floor(idx / pageSize(...)) + 1`（页大小是动态值）），诗则把 `currentPoem` 设为该首并切回「全部」；最后 `scrollIntoView({ block:"center" })` + `flashEl()` 加 2.4 秒描边。**「打开官网 ↗」（`#modal-visit`，仅站点）与「定位原文」（`#modal-source`）并排在 `.modal-actions` 按钮组里**：前者去外部原站，后者站内定位，两者不冲突；教程 / 诗没有外部原文地址，所以只显示「定位原文」，统一指**回到页面里看这一条**。域名小字 `#modal-host` 也在按钮组里，hint 在下方 `.modal-hint`（`modal.sourceHint`）。按钮文案在 `modal.source` / `modal.sourceHint`，中英各一条；描边用 `outline` 动画，不改 `position` / `z-index` / 圆角。**站点卡片点击开介绍弹层，只有站名 / 网址是直接跳官网**；所以站点弹层由卡片点击与搜索命中两路进入，教程 / 诗同样由卡片与搜索两路进入。
+- **诗词搜索标题优先中文**：`runSearch()` 的 `poems` 组标题函数返回 `(p.enTitle && (p.enTitle || "").toLowerCase().includes(q)) ? p.enTitle : (p.titleShort || p.title)`——默认显示中文短题，**只有查询词确实命中英文题名时才显示英文**，避免中文搜索结果里突然冒出英文。
+- **弹层「打开官网」按钮不带箭头**：字典 `guide.visit` 中英分别是 `打开官网` / `Open site`（`↗` 已去掉）；按钮组里它与「定位原文」并排，一个去外部原站、一个站内定位。右上角收藏按钮 `.modal-save` 固定 `36×36`（svg 15px），移动端同尺寸，别缩回 16px。
+- **弹层「定位原文」= 站内定位**：`viewSource()` 关掉浮层，切回「全部」并翻到该条所在页（站点 / 教程按该条在 `SITES` / `TUTS` 里的下标算 `Math.floor(idx / pageSize(...)) + 1`（页大小是动态值）），诗则把 `currentPoem` 设为该首并切回「全部」；最后 `scrollIntoView({ block:"center" })` + `flashEl()` 加 2.4 秒描边。**「打开官网」（`#modal-visit`，仅站点）与「定位原文」（`#modal-source`）并排在 `.modal-actions` 按钮组里**：前者去外部原站，后者站内定位，两者不冲突；教程 / 诗没有外部原文地址，所以只显示「定位原文」，统一指**回到页面里看这一条**。域名小字 `#modal-host` 也在按钮组里，hint 在下方 `.modal-hint`（`modal.sourceHint`）。按钮文案在 `modal.source` / `modal.sourceHint`，中英各一条；描边用 `outline` 动画，不改 `position` / `z-index` / 圆角。**站点卡片点击开介绍弹层，只有站名 / 网址是直接跳官网**；所以站点弹层由卡片点击与搜索命中两路进入，教程 / 诗同样由卡片与搜索两路进入。
 
 ### 2.10 内容区「一步到位」（Hero 锚点 / 分页翻页 / 换首换组共用）
 
-- Hero 的 `09 / 06 / 1000 / 4352` 四项**都是 `<a class="stat-link">`**，不是纯展示数字：点一下直接落到对应卷的**内容区顶部**，跳过卷标题，不必再往下滑。落点依次为 `#site-filters`（分类条 + 站点卡）、`#tut-filters`（分类条 + 进度 + 教程卡）、`#poem-stage`（诗笺）、`#word-stage`（词笺）。导航里的「拾浪诀」等仍指向卷首 `#words` / `#sites`… 不变，两种入口各司其职。
+- Hero 的 `586 / 06 / 1000 / 4352` 四项**都是 `<a class="stat-link">`**，不是纯展示数字：点一下直接落到对应卷的**内容区顶部**，跳过卷标题，不必再往下滑。落点依次为 `#site-filters`（分类条 + 站点卡）、`#tut-filters`（分类条 + 进度 + 教程卡）、`#poem-stage`（诗笺）、`#word-stage`（词笺）。导航里的「拾浪诀」等仍指向卷首 `#words` / `#sites`… 不变，两种入口各司其职。
 - **唯一的落点函数是 `jumpToContent(target, hash)`（脚本末尾），三处入口共用，别各写一套**：① Hero 四个统计数 → `heroJump(a)` 薄封装，传 `href` 同时更新地址栏 hash；② 指浪诀 / 渡浪诀翻页（上一页 / 下一页 / 前往）→ `renderPager()` 的 `scrollTop()` 传 `#site-filters` / `#tut-filters`；③ 观浪诀 / 拾浪诀的「上一首 / 下一首 / 随手一首」「上一组 / 下一组 / 随手一组」→ `stepPoem()` / `stepWord()` 及两个随机处理器在 `renderPoem()` / `renderWord()` 之后传 `#poem-stage` / `#word-stage`。按钮类调用**不传 hash**，翻页 / 换首不会改地址栏；只有 Hero 锚点同步 hash。
 - **`jumpToContent()` 不走原生 hash 跳转**。四个目标都是 `.reveal`（`opacity:0` + `.7s` 淡入），只靠 `<a href="#...">` + `scroll-behavior:smooth` 时，滚动到位后落点先是一片空白 / 半透明，要等 IntersectionObserver 触发或动一下滚轮才显形，观感正是「分类跳过了、要往上滚一下」。函数先给目标及其内部 `.reveal` 加 `in`、内联 `opacity:1 / transform:none / transition:none` 直接结束淡入，再算落点；`history.replaceState`（try/catch 包住）只在传入 hash 时执行，失败不影响滚动。`target` 可传选择器或元素。
 - **落点按「卷标题底缘刚好被吸顶导航栏吃掉」动态求，不写死偏移**：`.sec-head` 底部与内容区顶部实测只差 **12px**（1440 / 1024 / 900 / 520 四档一致），留白一多（如 120px）标题就会从 75px 导航栏下露出约 33px。取 `y = min(卷标题底缘 - 导航栏高 + 1, 目标顶部 - 导航栏高 - 10)`：前者保证标题完全不露（+1px 防亚像素），后者保证内容区至少留 10px 呼吸；测量前先 `head.style.transform = "none"` 消除入场位移偏差。实测四档宽度 × 四个锚点：卷标题露出 **0px**、内容区 `top=86px`（距导航栏 11px）、从任意起点点击结果一致；分页翻页与诗 / 词换首换组在 1440 / 520 两档同样全部落在 `86px` 且触发一次滚动（见第 7 节验收）。
@@ -160,6 +164,14 @@ gap  = (卡宽 + 最宽诗句宽) / 2 - 水印列宽
 - hover 时数字转朱红、`small` 后淡入一个 `↗`；`:focus-visible` 有描边。四个链接与其余纯展示项视觉一致，只多一个可点提示。
 - 提示语走 `data-i18n-tip` → `title` + `aria-label` 双语（`hero.s1Go` … `hero.s4Go`），由 `setLang()` 统一刷新；`data-i18n` / `data-i18n-ph` / `data-i18n-tip` 三者互不冲突。
 - **点「中 / EN」只切语言，不承担定位**：`setLang()` 里没有任何 `scrollTo`。实测停在顶部时 `scrollY` 不变；停在词笺时目标仍对齐在 86px（浏览器 scroll anchoring 会自动补偿双语文本的高度差）。别把「点 EN 自动跳到单词」加回来。
+
+### 2.11 手机端 V 手势 = 指浪
+
+脚本末尾的 IIFE `enableVGesture()`（定位关键字 `/* ---------- 手机端 V 手势 → 指浪` ）给触屏 + 窄屏（宽度 ≤900px）注册 `touchstart/move/end/cancel` 监听：在页面空白处**手画一个 V**（先斜向下再斜向上，两笔水平方向一致），触发 `openPick()`，弹出与页头「指浪」按钮相同的随机一站介绍卡。
+
+判定条件（都在函数里，改灵敏度认准这几个阈值）：两笔纵向各 ≥60px、横向各 ≥40px 且**同向**（`dx1*dx2 > 0`）、拐点在轨迹中段（25%–75%）、时长 ≤1600ms、两笔长度比 ≥0.45、水平位移比 ≥0.4；两次触发间隔 ≥2000ms 冷却。起点在链接 / 按钮 / 输入框等可交互元素上时直接跳过，避免与点击冲突；普通上下滚动、左右滑动、对勾都不满足条件。触发时若有焦点元素先 `blur()`，支持则 `navigator.vibrate(25)` 轻微震动。监听都是 `{ passive:true }`，不拦截默认滚动。
+
+**不是「渡浪诀」**：手势唤起的是**指浪**（随机抽一个收录站），不是某个卷的导航。别把 `openPick()` 换成 `stepPoem()` 之类。桌面（无触屏 / 宽屏）不注册监听，行为不变。无头浏览器默认没有触屏，测试要先用 CDP `Emulation.setTouchEmulationEnabled` 开启触屏、设好设备尺寸并重载，否则误以为手势失效。
 
 ---
 
@@ -175,7 +187,7 @@ gap  = (卡宽 + 最宽诗句宽) / 2 - 水印列宽
 | 分类三行目录 + 分页条 | `#site-filters,#tut-filters{` / `.pager{` |
 | 响应式 | `@media (max-width:960px)` / `640px` |
 | 页头导航 / CTA | `<header class="site-header">` |
-| Hero（含硬编码统计数 09 / 06 / 1000 / 4352，四者均为内容区锚点） | `hero-stats` / `.stat-link` / `data-i18n-tip` |
+| Hero（含硬编码统计数 586 / 06 / 1000 / 4352，四者均为内容区锚点） | `hero-stats` / `.stat-link` / `data-i18n-tip` |
 | 四个板块 | `id="sites"` / `id="tutorials"` / `id="poems"` / `id="words"` |
 | 详情弹层 / 指浪弹层 | `id="modal"` / `id="pick-modal"` |
 | 双语字典 | `const I18N = {` |
@@ -193,6 +205,7 @@ gap  = (卡宽 + 最宽诗句宽) / 2 - 水印列宽
 | 搜索下拉层叠 | `#home > .wrap{ z-index:5; }` / `.search-results{` |
 | 搜索 | `function searchHay` / `function runSearch()` / `gotoHit` / `highlightTextNodes` |
 | 主题 / 语言 / 指浪弹卡 | `function applyTheme` / `setLang` / `openPick` |
+| 手机端 V 手势唤起指浪 | `function enableVGesture` / `手机端 V 手势 → 指浪` |
 | 翻页 / 跨天 / 表单 / 滚动 | `function stepPoem` / `function stepWord` / `lastDayNumber` |
 | 内容区一步到位（脚本末尾） | `function jumpToContent(target, hash)` / `function heroJump(a)` / `.hero-stats a.stat-link` 监听 |
 | 初始化（最后执行） | `/* ---------- 初始化 ---------- */` |
@@ -216,6 +229,9 @@ gap  = (卡宽 + 最宽诗句宽) / 2 - 水印列宽
 | 改功法名 | 字典键 `nav.*` / `*.title` / `search.*`，以及 Hero / About 正文里提到的名字 |
 | 换配色 | `:root` 与 `[data-theme="dark"]` 的同名变量 |
 | 调水印大小 / 深浅 | `.poem-watermark` 的 `--poem-wm`、`alignWatermark()` 的 `0.62` 与 `cap` |
+| 调水印四句高低错落 | CSS `.poem-watermark .wm-col span:first-child` / `span:last-child` 的四条 `translateY`，见 2.7；别动列的 transform |
+| 换网站图标（favicon） | `<head>` 里 `<link rel="icon" href="data:image/svg+xml,...">` 那一行，见 2.1 |
+| 调 V 手势灵敏度 | `enableVGesture()` 里的 60 / 40 / 1600 / 2000 / 0.45 / 0.4 阈值，见 2.11 |
 | 改「指浪」弹卡文案 | 字典键 `pick.*`；卡片正文自动取 `SITES[lang].tag / .intro`，无需单独维护 |
 | 改每日选诗 / 选词规则 | `dayNumber()` / `todayPoemIndex()` / `todayWordIndex()` |
 | 改每天几个词 | 状态区 `WORDS_PER_DAY`（3），同步改 `words.today` / `words.desc` / Hero 与 About 正文 |
@@ -311,9 +327,9 @@ gap  = (卡宽 + 最宽诗句宽) / 2 - 水印列宽
 ### B. 加一个收录站点
 
 1. 在 `const SITES = [` 末尾追加一个对象，按 5.1 填全字段（尤其 `zh` / `en` 都要有，**只有 tag + intro**）。
-2. `cat` 用现有四类之一；要加新分类就同步改 `SITE_CATS` **并**在字典加 `cat.<新值>` 的中英两条。
+2. `cat` 用现有 20 个 slug 之一（见 5.1）；要加新分类就同步改 `SITE_CATS` **并**在字典加 `cat.<新值>` 的中英两条。
 3. `id` 取当前最大值 +1。
-4. 改 Hero 里硬编码的统计数 `09`（另外三个数 `06`、`1000`、`4352` 同理，加词 / 加诗时也要改）。
+4. 改 Hero 里硬编码的统计数 `586`（另外三个数 `06`、`1000`、`4352` 同理，加教程 / 加诗 / 加词时也要改）。
 5. 校验（见第 7 节）。
 
 ### C. 加一篇教程
@@ -363,7 +379,11 @@ with open(p, "w", encoding="utf-8", newline="") as f:
 
 ### I. 调水印
 
-只动这几处：`.poem-watermark` 的 `color: var(--poem-wm)`（深浅）、`.wm-col` 的 `line-height` / `letter-spacing` / 字体、`alignWatermark()` 里的 `0.62` 系数或 `cap`（手机 26 / 桌面 40）。**不要**把 `justify-content:center` 改回固定 gap，也不要改成 `space-between`。改完必须在多个宽度实测。
+只动这几处：`.poem-watermark` 的 `color: var(--poem-wm)`（深浅）、`.wm-col` 的 `line-height` / `letter-spacing` / 字体、`alignWatermark()` 里的 `0.62` 系数或 `cap`（手机 26 / 桌面 40）。调高低错落改 `.wm-col span` 的四条 `translateY`（见 2.7），**不要**改成整列平移或严格逐级下降。**不要**把 `justify-content:center` 改回固定 gap，也不要改成 `space-between`。改完必须在多个宽度实测。
+
+### J. 验证手机 V 手势
+
+无头浏览器默认无触屏，直接画不出手势。用 CDP 先开触屏模拟再重载：`Emulation.setTouchEmulationEnabled {enabled:true, maxTouchPoints:1}` + `Emulation.setDeviceMetricsOverride`（设手机尺寸 / `mobile:true`），`Page.reload`。在页面空白处按 V 轨迹（下→上，两笔水平同向）滑动，应弹出「指浪」随机一站卡；对勾形状、普通上下滚动不应触发。真机验收直接用手画即可。
 
 ---
 
@@ -446,11 +466,21 @@ print("站点卡片无底部按钮:", '.site-foot{' not in s and 'guide-btn' not
 print("站点卡片点整卡开弹层:", 'card.addEventListener("click", () => openModal(kind, id));' in s)
 print("站点标题/网址直跳官网:", '<a class="site-name" href="${esc(s.url)}" target="_blank"' in s and '<a class="site-host" href="${esc(s.url)}" target="_blank"' in s and 'querySelectorAll(".site-name,.site-host")' in s)
 print("不再整卡 window.open:", 'window.open(s.url' not in s)
+print("内嵌 favicon:", 'rel="icon" href="data:image/svg+xml' in s and 'favicon.ico' not in s and 'href="/logo.svg"' not in s)
+print("V 手势唤起指浪:", 'function enableVGesture' in s and '/* ---------- 手机端 V 手势 → 指浪' in s and s.count('openPick()') >= 2)
+print("水印四句错落:", all(k in s for k in [
+    '.poem-watermark .wm-col:last-child span:first-child{ transform:translateY(-16px)',
+    '.poem-watermark .wm-col:first-child span:first-child{ transform:translateY(-6px)',
+    '.poem-watermark .wm-col:last-child span:last-child{ transform:translateY(4px)',
+    '.poem-watermark .wm-col:first-child span:last-child{ transform:translateY(16px)']))
+print("诗词搜索默认中文题:", '(p.enTitle || "").toLowerCase().includes(q)' in s and '? p.enTitle : (p.titleShort || p.title)' in s)
+print("弹层前往官网无箭头:", '"guide.visit":"打开官网"' in s and '"guide.visit":"Open site"' in s and '打开官网 ↗' not in s and 'Open site ↗' not in s)
+print("弹层收藏按钮 36px:", '.modal-save{' in s and 'width:36px; height:36px' in s)
 PY
 ```
 
-3. **真实渲染**：用浏览器打开 `index.html`，逐项点一遍——中 / EN 切换、四个板块的筛选与翻页（把窗口拉窄到两列时站点才出现第 2 页，并试指定页跳转）、每日三词一组的上一组 / 下一组、每词独立书签、分类条最多占三行（超过三行才出纵向滚动条）、收藏、搜索（含搜单词）、**点站点卡片开介绍弹层、点站名或网址才直接跳官网（书签照常）**、详情弹层（搜索命中站点 / 教程 / 诗）、「指浪」弹卡（立即前往 / 先不去 / 换一个 / ESC）、深浅主题、手机宽度、**拉伸窗口时词笺随之变宽、电脑端长单词整词一行显示（`collection` 不被拆成 `collectio` / `n`）**、**四个 Hero 统计数点一下直达对应内容区（不是卷标题）、卷标题完全不露、内容区落在 86px（距导航栏 11px）、内容立即显示不等淡入、分类条 / 笺顶完整可见不用再往上滚、切「中 / EN」后停留位置不动；改完记得硬刷新预览，file:// 页面会缓存旧版**、**窄到两列出现第 2 页后点「下一页 / 上一页 / 前往」也一步到位落在分类条（不连卷标题 + 介绍一起显示）、地址栏 hash 不变**、**「下一首 / 上一首 / 随手一首」与「下一组 / 上一组 / 随手一组」点了会滚回笺顶且内容已更新（不是原地不动）**、**搜索下拉拉到很长时不被「指浪诀」盖住**、**弹层「定位原文」在站点 / 教程 / 诗三类里都能关窗并滚到对应条目并高亮**。
-4. **改过水印才需要做**：在 324 / 360 / 400 / 440 / 480 / 510 / 540 px 逐档量两侧水印列心，确认与「边界↔诗句」中点偏差在几像素内、不贴边、不压正文；有诗序的诗额外确认水印与正文竖向齐平。
+3. **真实渲染**：用浏览器打开 `index.html`，逐项点一遍——中 / EN 切换、四个板块的筛选与翻页（把窗口拉窄到两列时站点才出现第 2 页，并试指定页跳转）、每日三词一组的上一组 / 下一组、每词独立书签、分类条最多占三行（超过三行才出纵向滚动条）、收藏、搜索（含搜单词）、**点站点卡片开介绍弹层、点站名或网址才直接跳官网（书签照常）**、详情弹层（搜索命中站点 / 教程 / 诗）、「指浪」弹卡（立即前往 / 先不去 / 换一个 / ESC）、深浅主题、手机宽度、**拉伸窗口时词笺随之变宽、电脑端长单词整词一行显示（`collection` 不被拆成 `collectio` / `n`）**、**四个 Hero 统计数点一下直达对应内容区（不是卷标题）、卷标题完全不露、内容区落在 86px（距导航栏 11px）、内容立即显示不等淡入、分类条 / 笺顶完整可见不用再往上滚、切「中 / EN」后停留位置不动；改完记得硬刷新预览，file:// 页面会缓存旧版**、**窄到两列出现第 2 页后点「下一页 / 上一页 / 前往」也一步到位落在分类条（不连卷标题 + 介绍一起显示）、地址栏 hash 不变**、**「下一首 / 上一首 / 随手一首」与「下一组 / 上一组 / 随手一组」点了会滚回笺顶且内容已更新（不是原地不动）**、**搜索下拉拉到很长时不被「指浪诀」盖住**、**弹层「定位原文」在站点 / 教程 / 诗三类里都能关窗并滚到对应条目并高亮**、**中文搜诗默认显示中文题（只有查询词命中英文题才显示英文）**、**弹层「打开官网」文案无 ↗、收藏图标 36px 清晰可见**、**手机在页面空白处画 V 能唤起指浪弹卡，普通滚动 / 对勾不误触**。
+4. **改过水印才需要做**：在 324 / 360 / 400 / 440 / 480 / 510 / 540 px 逐档量两侧水印列心，确认与「边界↔诗句」中点偏差在几像素内、不贴边、不压正文；有诗序的诗额外确认水印与正文竖向齐平；四句高低错落符合 2.7（第 3 句介于 1、2 之间）。
 
 ---
 
@@ -478,7 +508,7 @@ PY
 | 编造词源、典故、读音、英文释义 | 不确定的只留字面或模糊意译；词表释义保持原中文 |
 | 增删诗 / 词却不考虑 id 连续性 | `dayNumber() % 长度` 与「第 N / 总数」都依赖它 |
 | 删掉 `#home > .wrap{ z-index:5; }`，或把 Hero 的 `.wrap` 与各卷设成同一个 z-index | 搜索结果一多，向下溢出的下拉会被 DOM 靠后的「指浪诀」盖住（已实测复现）；各卷同为 1 时后来者居上 |
-| 把弹层「定位原文」改成直接打开外链 | 只有站点有外链、且已有「打开官网 ↗」；教程 / 诗没有外部原文，`viewSource()` 的语义是**站内定位**，改掉会破坏一致性 |
+| 把弹层「定位原文」改成直接打开外链 | 只有站点有外链、且已有「打开官网」按钮；教程 / 诗没有外部原文，`viewSource()` 的语义是**站内定位**，改掉会破坏一致性 |
 | 给站点卡片加回底部「看介绍 / 打开官网」按钮 | 现在**点整卡开介绍弹层、点站名 / 网址跳官网**，底部按钮已无必要；加回去会让两种入口并存、行为不一致 |
 | 把站名 / 网址的点击事件冒泡到卡片 | `.site-name,.site-host` 的 `click` 必须 `stopPropagation`，否则跳官网的同时还会弹介绍层 |
 | 换成来源不明或 GPL 系词表 | 许可风险，见第 10 节 |
@@ -486,6 +516,11 @@ PY
 | 把 `renderPager()` 的 `scrollTop()` 改回 `sec.scrollIntoView({block:"start"})` 滚整节 | 翻页后会把卷标题 + 介绍一起顶到视口里，不是「一步到位」；应落在内容区分类条（86px，卷标题露出 0） |
 | 删掉 `stepPoem()` / `stepWord()` 及两个随手处理器里的 `jumpToContent()` | 工具条在诗笺 / 词笺下方，换首换组后页面不动，新内容在视口外看不见；这三处按钮必须滚回笺顶 |
 | 给翻页 / 换首换组按钮传 hash，或让它们复用 `heroJump(a)` | 会改地址栏、破坏「按钮只换内容」的语义；hash 同步只属于 Hero 锚点（`jumpToContent` 的第二个参数） |
+| 把水印四句错落改回整列 `first-child`/`last-child` 平移，或做成 1→2→3→4 严格下降 | 前者 1、2 句同高看不出逐句错落，后者是楼梯不是错落；现用四条 `span` 的 `translateY`，第 3 句介于 1、2 之间 |
+| 把 favicon 拆成外部 `favicon.ico` / `logo.svg`，或只改文件不改 `<link rel="icon">` | 破坏零外部请求；图标是内嵌 data URI，浏览器标签页有缓存，旧图多半是缓存不是没改 |
+| 把 V 手势换成 `stepPoem()` 等导航动作，或在宽屏 / 桌面注册监听 | 手势唤起的是**指浪**（随机一站，同页头按钮）；桌面无触屏，注册了也用不上还添乱 |
+| 把 V 手势的 `passive:true` 去掉、加 `preventDefault()` | 会拦截页面正常滚动；手势只做识别，不阻挡默认行为 |
+| 把「打开官网」按钮文案加回 `↗`、`guide.visit` 改回带箭头 | 定稿文案无箭头；弹层收藏按钮也别从 36px 缩回 16px，手机上会看不见 |
 
 ---
 
@@ -493,13 +528,13 @@ PY
 
 | 术语 | 含义 |
 |---|---|
-| 指浪 | 页头 CTA 按钮，随机抽一个收录站并弹介绍卡 |
+| 指浪 | 页头 CTA 按钮，随机抽一个收录站并弹介绍卡；手机端画 V 手势是它的第二个入口（见 2.11） |
 | 拾浪诀 | 第四卷功法名，对应「每日单词」；英文 `Gather the Waves` |
 | 站点介绍 | 站点详情弹层：一句话定位 + 一两句介绍 + 分类 + 前往按钮（旧版「食用指南」已废）；**由卡片点击与搜索命中两路进入**，站名 / 网址点击才是直接跳官网 |
 | 6 项窗口 | 诗区 / 词区的筛选统一只列 6 个签，以当前项（词区为组首词）为中心，靠近池末尾自动补齐 |
 | 组首词 / `wordAnchor` | 每日三词组的第一词 id；主笺一次渲染它起步的 3 个词 |
 | 筛选池 | `poemPool()` / `wordPool()`：翻页只在池内循环 |
-| 笺底水印 | `linesT` 繁体原帖竖排，左右各两句，朱砂淡色 |
+| 笺底水印 | `linesT` 繁体原帖竖排，左右各两句，朱砂淡色；四句高低错落，第 3 句介于第 1、2 句之间 |
 | 诗序 | 原题里「序 + 题」结构，拆成 `preface` + `titleShort`，原题不动 |
 | 每日一首 / 每日三词 | 按本地日历日确定性选，零请求、无需存储、刷新不变；词是「一组三词」 |
 | 定位原文 | 详情弹层底部按钮：关窗 → 站内定位到该条目的完整呈现处并高亮；**不是**打开外部原站（那是「打开官网」） |
@@ -552,3 +587,24 @@ SOFTWARE.
 ```
 
 ECDICT 同为 MIT（随 CodeVocab 仓库附 `ECDICT-LICENSE.txt`）；CMUdict 为 BSD 风格许可（随仓库附 `CMUDICT-LICENSE.txt`）。**重新分发本站点时请保留本节**，以满足「保留版权与许可声明」的要求。
+
+---
+
+## 11. 部署（GitHub Pages）
+
+线上地址 `https://yanxou.github.io/oncvo/`。仓库 `https://github.com/Yanxou/oncvo.git`，无构建步骤——`.github/workflows/deploy-pages.yml` 在 push 到 `main` 时把仓库根目录整个上传为 Pages artifact 再部署：
+
+1. `actions/checkout@v4` 取源码
+2. `actions/upload-pages-artifact@v3` 上传 `.`（整个仓库，含 `index.html` / 两份 json 副本）
+3. `run: sleep 10` —— **别删**：artifact 元数据 API 有延迟，紧接部署会报 `Found 0 artifact(s)`；历史坑还包括重跑产生重复 `github-pages` artifact（需清理后重跑）
+4. `actions/deploy-pages@v4` 部署，权限 `pages:write` + `id-token:write`
+
+改完 `index.html` 后提交并推送到 `main`，等 Actions 跑完（绿色），再硬刷线上页面验收。仓库需是 public、Settings → Pages 的 Source 设为 **GitHub Actions**。 push 后可用 `curl -sL https://yanxou.github.io/oncvo/ | grep '你的新文案'` 确认上线。
+
+**Git TLS（本机 Windows）**：schannel 后端曾报 `CRYPT_E_NO_REVOCATION_CHECK`，openssl 后端又缺 CA。现行做法是先导出 Windows 根证书到 `C:/Users/Yanxou/AppData/Local/Temp/oncvo-ca.pem`，推送时显式指定而不关闭校验：
+
+```bash
+git -c http.sslBackend=openssl -c http.sslCAInfo="C:/Users/Yanxou/AppData/Local/Temp/oncvo-ca.pem" push origin main
+```
+
+换机器 / 证书过期时需在目标机重新导出根证书；**不要**用 `git config --global http.sslVerify false` 绕过。
