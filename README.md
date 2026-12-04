@@ -1,6 +1,6 @@
 # ONCVO 安可屋 · 网站设计与维护说明
 
-> 适用版本：2026-12-04 交付版（2026-12-04 晚间合并旧「指浪诀」导航站 586 条收录，并补齐 V 手势 / favicon / 水印错落 / Pages 部署）
+> 适用版本：2026-12-04 交付版（2026-12-04 晚间合并旧「指浪诀」导航站 586 条收录，并补齐 V 手势 / favicon / 水印错落）
 > 交付物：`index.html`（单文件，约 1.25 MB / 约 8300 行）、`poems-data.json`（约 356 KB / 1000 首）、`words-data.json`（约 509 KB / 4352 词）
 > 阅读对象：接手维护的人。不需要构建工具、不需要装依赖，一个文本编辑器 + 一个浏览器就够。
 > **行号会漂移，不要照行号找**；统一用「定位关键字」在文件里搜索。
@@ -587,24 +587,3 @@ SOFTWARE.
 ```
 
 ECDICT 同为 MIT（随 CodeVocab 仓库附 `ECDICT-LICENSE.txt`）；CMUdict 为 BSD 风格许可（随仓库附 `CMUDICT-LICENSE.txt`）。**重新分发本站点时请保留本节**，以满足「保留版权与许可声明」的要求。
-
----
-
-## 11. 部署（GitHub Pages）
-
-线上地址 `https://yanxou.github.io/oncvo/`。仓库 `https://github.com/Yanxou/oncvo.git`，无构建步骤——`.github/workflows/deploy-pages.yml` 在 push 到 `main` 时把仓库根目录整个上传为 Pages artifact 再部署：
-
-1. `actions/checkout@v4` 取源码
-2. `actions/upload-pages-artifact@v3` 上传 `.`（整个仓库，含 `index.html` / 两份 json 副本）
-3. `run: sleep 10` —— **别删**：artifact 元数据 API 有延迟，紧接部署会报 `Found 0 artifact(s)`；历史坑还包括重跑产生重复 `github-pages` artifact（需清理后重跑）
-4. `actions/deploy-pages@v4` 部署，权限 `pages:write` + `id-token:write`
-
-改完 `index.html` 后提交并推送到 `main`，等 Actions 跑完（绿色），再硬刷线上页面验收。仓库需是 public、Settings → Pages 的 Source 设为 **GitHub Actions**。 push 后可用 `curl -sL https://yanxou.github.io/oncvo/ | grep '你的新文案'` 确认上线。
-
-**Git TLS（本机 Windows）**：schannel 后端曾报 `CRYPT_E_NO_REVOCATION_CHECK`，openssl 后端又缺 CA。现行做法是先导出 Windows 根证书到 `C:/Users/Yanxou/AppData/Local/Temp/oncvo-ca.pem`，推送时显式指定而不关闭校验：
-
-```bash
-git -c http.sslBackend=openssl -c http.sslCAInfo="C:/Users/Yanxou/AppData/Local/Temp/oncvo-ca.pem" push origin main
-```
-
-换机器 / 证书过期时需在目标机重新导出根证书；**不要**用 `git config --global http.sslVerify false` 绕过。
