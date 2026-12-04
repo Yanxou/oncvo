@@ -412,18 +412,16 @@ mark.hit-hl{
 }
 .poem-watermark .wm-col{
   writing-mode:vertical-rl; text-orientation:upright;
-  /* 书法字体优先；桌面有行楷/隶书，Windows 有楷体 */
-  font-family:"STXingkai","华文行楷","LiSu","隶书","KaiTi","楷体","STKaiti","Kaiti SC","Songti SC","SimSun",serif;
-  font-size:clamp(22px,3vw,32px); font-weight:600; line-height:1.55; letter-spacing:.12em;
+  /* 行楷优先，飘逸连带；依次退到楷体、宋体 */
+  font-family:"STXingkai","Xingkai SC","Xingkai TC","华文行楷","LiSu","隶书","KaiTi","楷体","STKaiti","Kaiti SC","Songti SC","SimSun",serif;
+  font-size:clamp(22px,3vw,32px); font-weight:400; line-height:1.55; letter-spacing:.12em;
   white-space:nowrap; flex-shrink:0;
   transform:rotate(-5deg); transform-origin:center center;
 }
-/* iOS Safari 没有行楷/隶书，且会把繁体字 fallback 成系统正文字体。
-   用它才有 Kaiti TC/SC（楷体）+ Songti TC（宋体）；极细描边补回毛笔笔意。 */
+/* iOS Safari 未装行楷时 Xingkai 会落空，退到系统楷体/宋体；这里不加描边、不加粗。 */
 @supports (-webkit-touch-callout: none){
   .poem-watermark .wm-col{
-    font-family:"Kaiti TC","Kaiti SC","STKaiti","Songti TC","Songti SC",serif;
-    -webkit-text-stroke:.35px currentColor;
+    font-family:"Xingkai TC","Xingkai SC","Kaiti TC","Kaiti SC","STKaiti","Songti TC","Songti SC",serif;
   }
 }
 .poem-watermark .wm-col span{ display:block; }
@@ -651,10 +649,12 @@ footer{ border-top:1px solid var(--line); padding:44px 0 34px; }
   .header-inner{ gap:12px; }
   .brand-text strong{ font-size:15px; }
   .header-cta{ display:none; }
-  /* 手机端把吸顶栏的两个图标按钮放大到 44px 触控尺寸 */
+  /* 手机端放大吸顶栏触控区；主题图标单独收小，避免太阳/月亮显得过重 */
   .header-actions{ gap:8px; }
   .icon-btn,.menu-btn{ width:44px; height:44px; border-radius:14px; }
   .icon-btn svg,.menu-btn svg{ width:22px; height:22px; }
+  #theme-btn{ width:40px; height:40px; border-radius:12px; }
+  #theme-btn svg{ width:19px; height:19px; }
   section{ padding:70px 0; }
   .hero{ padding:52px 0 66px; }
   .hero-stats{ gap:22px; }
