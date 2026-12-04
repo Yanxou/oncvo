@@ -137,7 +137,7 @@ gap  = (卡宽 + 最宽诗句宽) / 2 - 水印列宽
 
 **分页与分类目录**（指浪诀、渡浪诀的内容会一直增加，别改回一次性全铺）：
 
-- **分页按「4 行」自适应，不再用固定条数**：状态区只有一个常量 `ROWS_PER_PAGE = 4`；每页容量 `pageSize(kind)` = 网格**当前实测列数 × 4**（`gridCols()` 读 `getComputedStyle(grid).gridTemplateColumns` 展开后的轨道数，未布局时按容器宽 / 最小列宽 150px 估算）。列数由 `.site-grid` 的 `auto-fill` 随容器宽度连续变化，所以页大小是动态的：桌面 8 列 → 32 条/页（586 站约 19 页）；手机 2 列 → 8 条/页（约 74 页）；教程网格桌面 2 列 → 8 条/页（6 篇一页），窄屏 1 列 → 4 条/页（6 篇两页）。**分页数完全由数据量自动决定，不要写死条数。****「4 行放不下才进第 2 页」**即此意。窗口 resize 后 `reflowPages()` 防抖重算，并按 `siteAnchor` / `tutAnchor`（当前页首条在筛选池里的下标）把页码换算到新页大小，不丢浏览位置。`sitePage` / `tutPage` 只存内存，切分类重置为 1，超范围时 `renderSites()` / `renderTuts()` 自动 clamp。
+- **分页按行数自适应，不再用固定条数**：状态区两个常量 `SITE_ROWS_PER_PAGE = 6`（指浪诀）、`ROWS_PER_PAGE = 4`（渡浪诀）；每页容量 `pageSize(kind)` = 网格**当前实测列数 × 对应行数**（`gridCols()` 读 `getComputedStyle(grid).gridTemplateColumns` 展开后的轨道数，未布局时按容器宽 / 最小列宽 150px 估算）。列数由 `.site-grid` 的 `auto-fill` 随容器宽度连续变化，所以页大小是动态的：桌面 8 列 → 48 条/页（586 站约 13 页）；手机 2 列 → 12 条/页（约 49 页）；教程网格桌面 2 列 → 8 条/页（6 篇一页），窄屏 1 列 → 4 条/页（6 篇两页）。**分页数完全由数据量自动决定，不要写死条数。****「6 行放不下才进第 2 页」**即此意（指浪诀 6 行，渡浪诀仍是 4 行）。窗口 resize 后 `reflowPages()` 防抖重算，并按 `siteAnchor` / `tutAnchor`（当前页首条在筛选池里的下标）把页码换算到新页大小，不丢浏览位置。`sitePage` / `tutPage` 只存内存，切分类重置为 1，超范围时 `renderSites()` / `renderTuts()` 自动 clamp。
 - **页码条**：`renderPager()` 统一生成。单页时只显示 `第 x / y 页 · 共 n 条`——**渡浪诀 6 篇教程看不到「上一页 / 下一页」不是坏了，就是因为只有一页**；多页才出现 `← 上一页` / `x / y` / `下一页 →` / **指定页跳转**（`.pg-input` 数字框 + `data-pg="go"` 的「前往 / Go」，输入框按回车同样生效）。越界值自动 clamp 到 `1..pages`，空值不动作；**翻页后一步到位落在内容区顶部（分类条），跳过卷标题与介绍**——`renderPager()` 的 `scrollTop()` 调 `jumpToContent("#site-filters" / "#tut-filters")`，与 Hero 统计锚点同一套落点（见 2.10），别改回 `sec.scrollIntoView()` 滚整节。字典键 `pager.jump` / `pager.jumpPh` 中英各一条。
 - 站点卡片刻意做**小**：`padding:11px`、gap 7px、logo 28px、名 13px / 域名 9.5px / 简介 11px，`.site-tag` 两行截断（`-webkit-line-clamp:2`）。卡片底部**没有**「看介绍」「打开官网」按钮：**点整张卡片开介绍弹层**（`bindCards()` 恢复 `openModal(kind, id)`），**只有站名 `.site-name` 与网址 `.site-host` 是原生 `<a href=s.url target=_blank rel=noopener noreferrer>` 直接跳官网**（两处点击都 `stopPropagation`，不会同时弹层），`title` / `aria-label` 取 `sites.visit`；右上角书签同样 `stopPropagation`。站点介绍弹层由**卡片点击与搜索命中**两路进入（见 2.9），别再给卡片加回底部按钮。**列数由 `.site-grid` 上的 `repeat(auto-fill, minmax(min(100%, 150px), 1fr))` 自适应容器宽度、尽量多列**，gap 10px：150px 是卡片能舒展的最小宽度，两列阈值降到 `2*150 + 10 = 310px`，容器 ≥310px 就保持两列（真实手机 390 视口 `.wrap` 358px 稳稳两列）；`min(100%, 150px)` 保证容器比 150px 还窄时列宽退成 100%，**永不溢出**；`1fr` 让每列等宽均分。用 **`auto-fill` 而非 `auto-fit`**：分页最后一页可能只剩 1–2 张卡，`auto-fit` 会折叠空轨道把少数卡拉伸成超宽卡，`auto-fill` 保留空轨道、所有卡始终等宽。加新站点只加数据，分页会自动接管，不要再放大卡片。
 - **不要写回固定列数 / 不要把最小列宽调大**：原来的 `repeat(2,1fr)` 里 `1fr` 下限是卡片 min-content（实测约 180px），两列 + 14px gap 至少要 ~372px；视口小于约 407px 时 `.wrap` 装不下，第 2 列右边被 `body{ overflow-x:hidden }` 裁掉且没有滚动条。固定 4/3/2 列断点同样会在断点之间的中间宽度出问题。曾把 min 值设成 200px，两列阈值 `2*200 + 14 = 414px`，窄屏**过早**掉成一列；现改 150px + gap 10px，阈值 310px，尽可能在窄宽度仍保留两列，除非实在放不下。`auto-fill + minmax(min(100%,150px),1fr)` 让列数连续自适应，任何宽度都不溢出。headless Edge 最小视口约 496px，测不到极窄区间，验证要用固定宽度容器模拟。
@@ -219,7 +219,7 @@ gap  = (卡宽 + 最宽诗句宽) / 2 - 水印列宽
 | 改「指浪」弹卡文案 | 字典键 `pick.*`；卡片正文自动取 `SITES[lang].tag / .intro`，无需单独维护 |
 | 改每日选诗 / 选词规则 | `dayNumber()` / `todayPoemIndex()` / `todayWordIndex()` |
 | 改每天几个词 | 状态区 `WORDS_PER_DAY`（3），同步改 `words.today` / `words.desc` / Hero 与 About 正文 |
-| 改每页几行 | 状态区 `ROWS_PER_PAGE`（4）；每页条数 = 实测列数 × 行数，由 `pageSize()` 算出，不要手调固定条数 |
+| 改每页几行 | 状态区 `SITE_ROWS_PER_PAGE`（6，指浪诀）/ `ROWS_PER_PAGE`（4，渡浪诀）；每页条数 = 实测列数 × 对应行数，由 `pageSize()` 算出，不要手调固定条数 |
 | 加分类 | `SITE_CATS` / `TUT_CATS` 追加 + 字典补 `cat.*` / `tcat.*` 中英两条；筛选条自动换行，超过三行才滚动 |
 | 改「定位原文」的落点行为 | `function viewSource()`（切分类 / 算页码 / 滚动 / 描边都在这） |
 | 改「定位原文」文案 | 字典 `modal.source` / `modal.sourceHint`（中英各一条） |
@@ -417,7 +417,7 @@ print("资源加载型外部引用:", sum(len(re.findall(q, s, re.I)) for q in p
 
 # d. 本版结构：卷号 / 三词一组 / 分页 / 分类三行目录
 for k in ['#words .eyebrow::after{ content:"卷四"; }', 'WORDS_PER_DAY = 3',
-          'ROWS_PER_PAGE = 4', 'function pageSize', 'function reflowPages',
+          'SITE_ROWS_PER_PAGE = 6', 'ROWS_PER_PAGE = 4', 'function pageSize', 'function reflowPages',
           'function renderPager', 'data-pg="go"',
           'id="site-pager"', 'id="tut-pager"', 'id="word-set"']:
     print("结构 %-48s %d" % (k, s.count(k)))
@@ -440,7 +440,7 @@ print("定位原文双语键:", '"modal.source":"定位原文"' in s and '"modal
 print("定位原文按钮组:", 'class="modal-actions"' in s and 'id="modal-visit"' in s and 'id="modal-host"' in s)
 print("图标深色变量:", '--apricot-soft' in s and '--lilac-soft' in s)
 print("站点列数自适应:", 'repeat(auto-fill, minmax(min(100%, 150px), 1fr))' in s and s.count('.site-grid{ grid-template-columns') == 0)
-print("按行数自适应分页:", 'ROWS_PER_PAGE = 4' in s and 'SITE_PAGE_SIZE' not in s and 'TUT_PAGE_SIZE' not in s and 'function reflowPages' in s)
+print("按行数自适应分页:", 'SITE_ROWS_PER_PAGE = 6' in s and 'ROWS_PER_PAGE = 4' in s and 'SITE_PAGE_SIZE' not in s and 'TUT_PAGE_SIZE' not in s and 'function reflowPages' in s)
 print("指定页跳转:", 'data-pg="go"' in s and 'class="pg-input"' in s and '"pager.jump"' in s)
 print("站点卡片无底部按钮:", '.site-foot{' not in s and 'guide-btn' not in s and 'class="visit"' not in s)
 print("站点卡片点整卡开弹层:", 'card.addEventListener("click", () => openModal(kind, id));' in s)
@@ -482,7 +482,7 @@ PY
 | 给站点卡片加回底部「看介绍 / 打开官网」按钮 | 现在**点整卡开介绍弹层、点站名 / 网址跳官网**，底部按钮已无必要；加回去会让两种入口并存、行为不一致 |
 | 把站名 / 网址的点击事件冒泡到卡片 | `.site-name,.site-host` 的 `click` 必须 `stopPropagation`，否则跳官网的同时还会弹介绍层 |
 | 换成来源不明或 GPL 系词表 | 许可风险，见第 10 节 |
-| 把分页改回固定条数 `SITE_PAGE_SIZE` / `TUT_PAGE_SIZE`，或删掉 `reflowPages()` | 页大小必须是「实测列数 × `ROWS_PER_PAGE`」的动态值；固定条数会在宽屏列多时强行分页（9 站也被拆成两页），窄屏列少时一页塞超过 4 行；删掉 resize 重算会让拉宽 / 缩窄后页码与实际行数不符 |
+| 把分页改回固定条数 `SITE_PAGE_SIZE` / `TUT_PAGE_SIZE`，或删掉 `reflowPages()` | 页大小必须是「实测列数 × 对应行数常量（`SITE_ROWS_PER_PAGE` / `ROWS_PER_PAGE`）」的动态值；固定条数会在宽屏列多时强行分页（9 站也被拆成两页），窄屏列少时一页塞超过设定行数；删掉 resize 重算会让拉宽 / 缩窄后页码与实际行数不符 |
 | 把 `renderPager()` 的 `scrollTop()` 改回 `sec.scrollIntoView({block:"start"})` 滚整节 | 翻页后会把卷标题 + 介绍一起顶到视口里，不是「一步到位」；应落在内容区分类条（86px，卷标题露出 0） |
 | 删掉 `stepPoem()` / `stepWord()` 及两个随手处理器里的 `jumpToContent()` | 工具条在诗笺 / 词笺下方，换首换组后页面不动，新内容在视口外看不见；这三处按钮必须滚回笺顶 |
 | 给翻页 / 换首换组按钮传 hash，或让它们复用 `heroJump(a)` | 会改地址栏、破坏「按钮只换内容」的语义；hash 同步只属于 Hero 锚点（`jumpToContent` 的第二个参数） |

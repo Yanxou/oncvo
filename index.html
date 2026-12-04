@@ -7322,7 +7322,7 @@ function todayLabel(isZh){
     ? `${d.getMonth()+1} 月 ${d.getDate()} 日`
     : `${MONTHS_EN[d.getMonth()]} ${d.getDate()}`;
 }
-const WORDS_PER_DAY = 3, ROWS_PER_PAGE = 4;
+const WORDS_PER_DAY = 3, ROWS_PER_PAGE = 4, SITE_ROWS_PER_PAGE = 6;
 let siteCat = "all", tutCat = "all", poemCat = "all", wordCat = "all";
 let sitePage = 1, tutPage = 1;
 let lastSiteSize = 0, lastTutSize = 0, siteAnchor = 0, tutAnchor = 0;
@@ -7344,7 +7344,7 @@ function bmLabel(kind,id){ return savedSet(kind).has(id) ? t("ui.bookmarkRemove"
 /* ============================================================
    5. 渲染：站点、教程、诗词
    ============================================================ */
-/* 每页按「4 行」算容量：列数随容器宽度变化，所以页大小是动态值 */
+/* 每页按行数算容量：指浪诀 6 行、渡浪诀 4 行；列数随容器宽度变化，所以页大小是动态值 */
 function gridCols(el){
   const cs = getComputedStyle(el);
   const gtc = (cs.gridTemplateColumns || "none").trim();
@@ -7361,7 +7361,8 @@ function gridCols(el){
 }
 function pageSize(kind){
   const el = document.getElementById(kind === "site" ? "site-grid" : "tut-grid");
-  return Math.max(ROWS_PER_PAGE, gridCols(el) * ROWS_PER_PAGE);
+  const rows = kind === "site" ? SITE_ROWS_PER_PAGE : ROWS_PER_PAGE;
+  return Math.max(rows, gridCols(el) * rows);
 }
 /* 拉宽 / 缩窄 → 列数变 → 页大小变：按当前页首条的下标换算新页码 */
 function reflowPages(){
