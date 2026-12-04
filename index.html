@@ -412,17 +412,10 @@ mark.hit-hl{
 }
 .poem-watermark .wm-col{
   writing-mode:vertical-rl; text-orientation:upright;
-  /* 行楷优先，飘逸连带；依次退到楷体、宋体 */
-  font-family:"STXingkai","Xingkai SC","Xingkai TC","华文行楷","LiSu","隶书","KaiTi","楷体","STKaiti","Kaiti SC","Songti SC","SimSun",serif;
-  font-size:clamp(22px,3vw,32px); font-weight:400; line-height:1.55; letter-spacing:.12em;
+  font-family:"STXingkai","华文行楷","LiSu","隶书","STKaiti","Kaiti SC","KaiTi","楷体","Songti SC","SimSun",serif;
+  font-size:clamp(22px,3vw,32px); line-height:1.55; letter-spacing:.12em;
   white-space:nowrap; flex-shrink:0;
   transform:rotate(-5deg); transform-origin:center center;
-}
-/* iOS Safari 未装行楷时 Xingkai 会落空，退到系统楷体/宋体；这里不加描边、不加粗。 */
-@supports (-webkit-touch-callout: none){
-  .poem-watermark .wm-col{
-    font-family:"Xingkai TC","Xingkai SC","Kaiti TC","Kaiti SC","STKaiti","Songti TC","Songti SC",serif;
-  }
 }
 .poem-watermark .wm-col span{ display:block; }
 /* 正文收进中间带，避开两侧水印 */
@@ -8242,6 +8235,71 @@ function jumpToContent(target, hash){
 function heroJump(a){ jumpToContent(a.getAttribute("href"), a.getAttribute("href")); }
 document.querySelectorAll(".hero-stats a.stat-link").forEach(a =>
   a.addEventListener("click", e => { e.preventDefault(); heroJump(a); }));
+
+/* ---------- 手机端 V 手势 → 指浪（随机一站）----------
+   画一个 V：先斜向下划到底，再斜向上划回，两笔水平方向保持一致。
+   只在触屏 + 窄屏启用；单纯的上下滚动 / 左右滑动不满足「先下后上 + 两段横向同向」，不会误触。
+   起点落在链接 / 按钮 / 输入框上时跳过手势，避免和点击冲突。 */
+(function enableVGesture(){
+  const touchCapable = ("ontouchstart" in window) ||
+    (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+  if(!touchCapable || window.innerWidth > 900) return;
+
+  let pts = [], armed = false, started = 0, lastFire = 0;
+  const isInteractive = el => el && el.closest &&
+    el.closest("a,button,input,textarea,select,[contenteditable]");
+  const add = (x, y) => {
+    const last = pts[pts.length - 1];
+    if(last && Math.hypot(x - last.x, y - last.y) < 8) return;
+    pts.push({ x, y });
+    if(pts.length > 64) pts.shift();
+  };
+
+  window.addEventListener("touchstart", e => {
+    if(e.touches.length !== 1 || isInteractive(e.target)){ armed = false; return; }
+    pts = [];
+    add(e.touches[0].clientX, e.touches[0].clientY);
+    started = Date.now();
+    armed = true;
+  }, { passive:true });
+
+  window.addEventListener("touchmove", e => {
+    if(!armed || e.touches.length !== 1) return;
+    add(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive:true });
+
+  window.addEventListener("touchcancel", () => { armed = false; pts = []; }, { passive:true });
+
+  window.addEventListener("touchend", e => {
+    if(!armed) return;
+    const last = e.changedTouches[0];
+    if(last) add(last.clientX, last.clientY);
+    armed = false;
+    const n = pts.length;
+    if(n < 5 || Date.now() - started > 1600 || Date.now() - lastFire < 2000) return;
+
+    // V 的底部拐点：y 最大处；必须落在轨迹中段，避免把对勾 / 普通滑动误判成 V
+    let low = 0;
+    for(let i = 1; i < n; i++) if(pts[i].y > pts[low].y) low = i;
+    if(low < Math.ceil(n * 0.25) || low > Math.floor(n * 0.75)) return;
+
+    const down = pts[low].y - pts[0].y;          // 第一笔：斜向下
+    const up   = pts[low].y - pts[n - 1].y;      // 第二笔：斜向上
+    const dx1  = pts[low].x - pts[0].x;
+    const dx2  = pts[n - 1].x - pts[low].x;
+    if(down < 60 || up < 60) return;             // 两笔都要有明显的纵向幅度
+    if(Math.abs(dx1) < 40 || Math.abs(dx2) < 40) return;
+    if(dx1 * dx2 <= 0) return;                   // 两笔水平同向，才是 V 的两条边
+    // 两笔长度要相近：排除「短下长上」的对勾，和幅度太小的 V
+    if(Math.min(down, up) / Math.max(down, up) < 0.45) return;
+    if(Math.min(Math.abs(dx1), Math.abs(dx2)) / Math.max(Math.abs(dx1), Math.abs(dx2)) < 0.4) return;
+
+    lastFire = Date.now();
+    if(isInteractive(document.activeElement)) document.activeElement.blur();
+    if(navigator.vibrate) navigator.vibrate(25);
+    openPick();                                  // 弹出「指浪」随机一站
+  }, { passive:true });
+})();
 </script>
 </body>
 </html>
