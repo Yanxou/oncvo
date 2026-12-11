@@ -8043,18 +8043,30 @@ function runSearch(){
     searchResults.classList.remove("show");
   }));
 }
-searchInput.addEventListener("input", runSearch);
-searchInput.addEventListener("keydown", e => {
-  if(e.key === "Enter" && searchHits.length){
-    e.preventDefault();
-    gotoHit(searchHits[0], searchInput.value.trim());
-    searchResults.classList.remove("show");
-  }
-  if(e.key === "Escape"){ searchResults.classList.remove("show"); searchInput.blur(); }
+/* 输入防抖：一次搜索要遍历约 5900 条数据并重建整个下拉，逐键执行在手机端明显卡顿。
+   120ms 静默期后再跑；清空 / 回车 / Esc / 点外部都要立即同步，避免用到过期的 searchHits
+   或下拉刚被关掉又被延时任务重新弹出。 */
+let searchDebounce = null;
+const cancelSearchDebounce = () => { if(searchDebounce){ clearTimeout(searchDebounce); searchDebounce = null; } };
+const runSearchNow = () => { cancelSearchDebounce(); runSearch(); };
+searchInput.addEventListener("input", () => {
+  cancelSearchDebounce();
+  searchDebounce = setTimeout(runSearch, 120);
 });
-searchClear.addEventListener("click", () => { searchInput.value = ""; runSearch(); searchInput.blur(); });
+searchInput.addEventListener("keydown", e => {
+  if(e.key === "Enter"){
+    if(searchDebounce) runSearchNow(); /* 防抖还没落地，先让 searchHits 对上当前输入 */
+    if(searchHits.length){
+      e.preventDefault();
+      gotoHit(searchHits[0], searchInput.value.trim());
+      searchResults.classList.remove("show");
+    }
+  }
+  if(e.key === "Escape"){ cancelSearchDebounce(); searchResults.classList.remove("show"); searchInput.blur(); }
+});
+searchClear.addEventListener("click", () => { searchInput.value = ""; runSearchNow(); searchInput.blur(); });
 document.addEventListener("click", e => {
-  if(!e.target.closest(".search-wrap")) searchResults.classList.remove("show");
+  if(!e.target.closest(".search-wrap")){ cancelSearchDebounce(); searchResults.classList.remove("show"); }
 });
 /* iOS Safari 的聚焦自动缩放不在这里处理：放大发生在 focus 事件之前，JS 改 viewport 已来不及
    （新版 iOS 也会拦截异步修改 meta）。唯一可靠的解法是输入框 computed font-size >= 16px，

@@ -484,6 +484,20 @@ const hits = SITES.filter(s => (s.name + s.zh.tag + s.en.tag).toLowerCase().incl
 
 项目把站点、教程、诗、词分成四组一起搜，下拉里点击结果会跳到对应条目。高亮有个讲究：**不要用 `innerHTML` + 正则替换**（会误伤标签和事件），项目用 `TreeWalker` 只改文本节点，把命中子串包进 `<mark class="hit-hl">`。真实版搜 `function runSearch()` / `function highlightTextNodes`。
 
+**数据一多就要防抖**。一次搜索要遍历约 5900 条数据并重建整个下拉，每按一次键都跑一遍，手机上会明显卡顿。做法是「静默 120ms 再执行」：
+
+```js
+let searchDebounce = null;
+const cancelSearchDebounce = () => { if(searchDebounce){ clearTimeout(searchDebounce); searchDebounce = null; } };
+const runSearchNow = () => { cancelSearchDebounce(); runSearch(); };
+input.addEventListener("input", () => {
+  cancelSearchDebounce();
+  searchDebounce = setTimeout(runSearch, 120);
+});
+```
+
+但**别只加这一句就完事**：防抖会让结果比输入慢半拍，凡是要立刻读 `searchHits` 的地方都得先 `runSearchNow()` 同步，否则回车会跳到上一次查询的结果；`Esc`、清空按钮、点击搜索框外部则要先 `cancelSearchDebounce()`，否则下拉刚被关掉又被延时任务重新弹出来。项目里这四处都做了处理，搜 `runSearchNow` 能看到。
+
 ### 7.4 分页：按「行数」而不是固定条数
 
 新手常写死「每页 20 条」，但宽屏一列能放 8 张卡、手机只能放 2 张，写死就会一边太空一边太挤。项目的办法：
@@ -788,6 +802,7 @@ print(arr("WORDS") == json.load(open("words-data.json", encoding="utf-8")))
 | 手机出现横向滚动条 | 某列宽写死、容器装不下 | 用 `auto-fill + minmax(min(100%,150px),1fr)` 让列数自适应 |
 | 拼数据进页面后结构错乱 | 内容里有 `<` `&` 未转义 | 统一走 `esc()` |
 | 页面一片空白但 Console 没报错 | JS 在元素加载前就执行了 | `<script>` 放 `</body>` 前，或等 `DOMContentLoaded` |
+| 数据一多，搜索框打字发卡、下拉闪动 | 每按一次键就遍历全量数据并重建下拉 | 120ms 防抖；**并且**回车 / 清空 / Esc / 点外部要取消或立即执行延时任务，否则回车会跳到旧结果、下拉关了又被弹出来 |
 
 > **调试顺序记住**：F12 → Console 看红字 → 回到报错行 → 改 → 保存 → 硬刷新。八成问题到这一步就解决了。
 
@@ -804,7 +819,7 @@ print(arr("WORDS") == json.load(open("words-data.json", encoding="utf-8")))
 - [ ] 点主题切换，白天 / 黑夜两套颜色都正常
 - [ ] 切「中 / EN」，界面文案全部跟着换，没有出现 `nav.xxx` 这种键名
 - [ ] 收藏一个条目、刷新页面，收藏还在
-- [ ] 搜索一个关键词，下拉有结果、点进去能落到对应内容
+- [ ] 搜索一个关键词，下拉有结果、点进去能落到对应内容；连打一串字符不卡顿，回车落到的是当前输入的结果
 - [ ] 数据多到一屏放不下时，翻页 / 输入页码都能跳
 - [ ] 卷三每日一首、卷四每日三词，刷新不变、手动翻过也不会被自动覆盖
 - [ ] 点站点卡片开介绍弹层、点站名或网址才直接跳官网；弹层「定位原文」能滚到条目并高亮
