@@ -8,9 +8,11 @@
 
 **终点**：做出一个叫「ONCVO 安可屋」的个人网站——四卷内容、能搜索、能收藏、能切中英文和白天黑夜、手机上也好看，而且**只用一个 `index.html` 文件**，双击就能打开，断网也能用。
 
-**学完你会**：知道网页是怎么由 HTML / CSS / JS 三块拼起来的；能自己从空文件夹写出一个能跑的网站；能看懂项目里那份 1.25 MB、约 8300 行的 `index.html` 是怎么长出来的。
+**学完你会**：从空文件夹一步一步写出与仓库 `index.html` 一致的完整站点（1.25 MB / 约 8300 行 / 586 个站点 + 6 篇教程 + 1000 首诗 + 4352 个单词），知道每一段代码放在哪、为什么这么写，并能自己改内容、加功能。
 
-**先说清楚一件事**：这份教程带你写出的是**能跑起来的缩小版**，并把每个功能背后的原理讲透。仓库里的 `index.html` 是同一套做法、加了真实数据（586 个站点、1000 首诗、4352 个单词）之后长到 8300 行的结果。教程每一步都会告诉你「在真实文件里搜哪个关键字能找到对应实现」，学完就能接着读真代码。
+**路线**：第 1–5 章打基础（HTML / CSS / JS / 数据驱动，其中第 5 章的小例子用来把原理跑通）；第 6–8 章搭完整骨架、加全部功能、备齐数据；**第 9 章是完整拼装清单**——四段结构、63 个函数、全部状态与视觉体系，照它组装就得到成品；第 10–12 章是踩坑、验收与进阶方向。每章都标了「在成品里搜哪个关键字能找到对应实现」，随时能对照。
+
+**范围**：覆盖从 0 到 1 写出网站本身，**不包含部署**（把文件放到网上那一步不在本教程范围内）。语料许可见附录，重新分发时请保留。
 
 **不需要的东西**（别被劝退）：
 
@@ -211,7 +213,7 @@ document.documentElement.dataset.theme = "dark";
 
 读作「当视口宽度 ≤960px 时，应用大括号里的规则」。项目主要用 960px 和 640px 两个断点。
 
-> **一条新手必须知道的规则**：同样的选择器，**写在后面的赢**。第 9 章会讲这个坑，本项目就被它坑过一次。
+> **一条新手必须知道的规则**：同样的选择器，**写在后面的赢**。第 10 章的坑表会再讲一次，本项目就被它坑过一次。
 
 ---
 
@@ -364,35 +366,67 @@ renderSites();
 
 有了数据驱动，页面结构就只是「壳」：
 
+成品 `<body>` 里一共 76 个 `id`，骨架是下面这 8 个区块 + 3 个浮层。先把这层壳写完整，后面每章只往里填代码：
+
 ```html
-<header class="site-header">   <!-- 吸顶导航栏：品牌、导航、主题 / 语言 / 指浪按钮 -->
-  ...
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" ...>...</a>
+    <nav id="nav">...</nav>                     <!-- 导航链接，窄屏由 #menu-btn 开合 -->
+    <div class="header-actions">
+      <button id="theme-btn">...</button>       <!-- 白天 / 黑夜 -->
+      <button id="lang-zh">中</button><button id="lang-en">EN</button>
+      <a class="header-cta">指浪</a>            <!-- 随机一站 -->
+      <button id="menu-btn">...</button>
+    </div>
+  </div>
+  <div id="reader-progress"><div id="reader-progress-fill"></div></div>
 </header>
 
-<section id="home">            <!-- Hero：一句话介绍 + 四个统计数 -->
-  ...
+<section id="home">                              <!-- Hero：介绍 + 四个统计锚点 -->
+  <div class="search-wrap">
+    <input type="text" inputmode="search" id="search-input" ...>
+    <button id="search-clear">...</button>
+    <div id="search-results"></div>             <!-- 搜索下拉 -->
+  </div>
+  <div class="hero-stats">... 586 / 06 / 1000 / 4352 ...</div>
 </section>
 
-<section id="sites">           <!-- 卷一 指浪诀 -->
-  <div id="site-filters"></div>  <!-- 分类条 -->
-  <div id="site-grid"></div>     <!-- 卡片墙，由 renderSites() 填 -->
-  <div id="site-pager"></div>    <!-- 分页条 -->
+<section id="sites">          <!-- 卷一 指浪诀 -->
+  <div id="site-filters"></div><div id="site-grid"></div><div id="site-pager"></div>
 </section>
-
-<section id="tutorials">...</section>  <!-- 卷二 -->
-<section id="poems">...</section>      <!-- 卷三，内有 #poem-stage 诗笺 -->
-<section id="words">...</section>      <!-- 卷四，内有 #word-stage 词笺 -->
-
-<div id="modal"></div>          <!-- 详情弹层 -->
-<div id="pick-modal"></div>     <!-- 「指浪」随机弹卡 -->
+<section id="tutorials">      <!-- 卷二 渡浪诀 -->
+  <div id="tut-filters"></div><div id="tut-grid"></div><div id="tut-pager"></div>
+</section>
+<section id="poems">          <!-- 卷三 观浪诀 -->
+  <div id="poem-filters"></div>
+  <div id="poem-stage">       <!-- 诗笺 -->
+    <div id="poem-watermark"></div><div id="poem-preface"></div>
+    <div id="poem-lines"></div><div id="poem-note"></div>
+    <div id="poem-title">...<span id="poem-author"></span></div>
+  </div>
+  <div id="poem-list"></div>
+</section>
+<section id="words">          <!-- 卷四 拾浪诀 -->
+  <div id="word-filters"></div><div id="word-stage"><div id="word-set"></div></div>
+  <div id="word-list"></div>
+</section>
+<section id="about">...</section>               <!-- 卷五 关于 -->
+<section id="contact">                          <!-- 卷六 联系 / 推荐站点 -->
+  <form id="suggest-form"><input id="suggest-input"><div id="form-msg"></div></form>
+</section>
 <footer>...</footer>
+
+<div id="modal"><div id="modal-card">...</div></div>         <!-- 详情弹层 -->
+<div id="pick-modal"><div id="pick-card">...</div></div>     <!-- 指浪弹卡 -->
 ```
 
 几个要点：
 
 - 用**语义标签**（`header` / `section` / `footer`），比一堆 `<div>` 好读，也对屏幕阅读器友好。
-- 每个 `id` 全页唯一，JS 靠 `getElementById` 找到它，CSS 靠 `#id` 选中它，链接靠 `href="#id"` 跳过去。
+- 每个 `id` 全页唯一，JS 靠 `getElementById` 找到它，CSS 靠 `#id` 选中它，链接靠 `href="#id"` 跳过去。76 个 id 的分组见第 9 章清单。
 - 空容器（如 `#site-grid`）是故意留的：内容由 JS 在打开页面时填进去。
+- 每个卷都有一组「`xxx-filters` + `xxx-grid` / `xxx-stage` + 翻页或列表」；卷三、卷四多了「诗笺 / 词笺」这个当日展示位。结构统一，后面写渲染函数时四卷可以互相照抄。
 
 ---
 
@@ -515,6 +549,41 @@ document.addEventListener("touchend",   () => { /* 分析 pts 轨迹是不是 V 
 
 当前图案是「安可屋」的小屋：米白圆角底 + 薄荷绿屋顶 + 深灰墙体 + 朱砂小门。这样既保持单文件，又不产生额外请求。**标签页图标有缓存**，换了看不到新图时硬刷新或新开标签。
 
+### 7.9 分类筛选、收藏与已读进度
+
+分类条不是写死的按钮，也是数据渲染出来的：
+
+```js
+function renderSiteFilters(){
+  const items = [["all", t("sites.all")], ["saved", t("sites.saved")], ...SITE_CATS.map(c => [c, t("cat."+c)])];
+  document.getElementById("site-filters").innerHTML =
+    items.map(([k,label]) => `<button class="chip" data-cat="${k}">${esc(label)}</button>`).join("");
+}
+```
+
+点分类只改 `siteCat`、把 `sitePage` 重置为 1、再 `renderSites()`。收藏 / 已读是 5 组 `Set`，各自对应一个 `oncvo-v2-*` 的 localStorage 键，读写统一走 `loadIds` / `saveIds` / `toggleBookmarkByData` / `syncBookmarkUI`；教程额外有 `readTuts` 和 `updateProgress()` 驱动的阅读进度条（`#reader-progress-fill`）。**真实文件里搜** `renderSiteFilters` / `updateProgress` / `toggleBookmarkByData`。
+
+### 7.10 Hero 锚点：一步到位跳内容区
+
+原生 `<a href="#sites">` 配合 `.reveal`（`opacity:0` + 淡入）会出现「滚到位却先一片空白」。项目的 `jumpToContent(target, hash)` 先给目标及其内部 `.reveal` 加 `in` 并内联结束淡入，再算出落点（内容区顶部，距导航约 86px）滚动过去；`history.replaceState` 只在传 hash 时执行。**翻页、换首换组也复用它**，所以落点行为全站一致。配套 `heroJump(a)` 处理 Hero 四个统计锚点。**真实文件里搜** `function jumpToContent` / `function heroJump` / `function stepPoem` / `function stepWord`。
+
+### 7.11 诗笺水印与整词缩放（两个「量出来再摆」的功能）
+
+这两处不是写死数值，而是用 JS 读实际尺寸再定位：
+
+- `alignWatermark(p)` 读诗笺、正文、水印三块的尺寸，按 `0.62` 系数算水印字号（手机上限 26px / 桌面 40px），让左右两列竖排繁体原帖贴着正文两侧；`resize` 时重算。
+- `fitWordTerms()` 量词笺宽度，用 `transform:scale()` 把长单词整词缩到一行（避免 `collection` 被拆成 `collectio`+`n`），拉宽窗口时跟着变。
+
+**真实文件里搜** `function alignWatermark` / `function fitWordTerms` / `.poem-watermark .wm-col`。水印四句高低错落的定稿参数见第 9 章视觉体系。
+
+### 7.12 搜索落地与弹层「定位原文」
+
+搜到结果点进去要落到具体条目：`gotoHit()` 关下拉、切分类、翻到该条所在页、滚动并高亮；高亮用 `highlightTextNodes()` 走 `TreeWalker` 包 `<mark class="hit-hl">`，不用正则替换 `innerHTML`。弹层的「定位原文」是**站内定位**（`viewSource()`），只有站点弹层另有「打开官网」外链。**真实文件里搜** `function gotoHit` / `function viewSource` / `function flashEl`。
+
+### 7.13 打开页面时到底跑了什么
+
+把前面的零件串起来，脚本末尾的初始化顺序大致是：读主题 → `applyTheme()` → 读语言 → `setLang()` → 各组 filters / grid / pager 的首次渲染 → `renderPoem()` / `renderWord()`（当日内容）→ 绑全局事件（菜单、搜索、弹层、resize、跨天检测）→ `enableVGesture()`。跨天用 `lastDayNumber` 与 `dayNumber()` 比较，变了就回到当日内容。**真实文件里搜** `const storedTheme` / `lastDayNumber` / `DOMContentLoaded`。
+
 ---
 
 ## 第 8 章 数据从哪来，怎么加内容
@@ -554,7 +623,159 @@ print(arr("WORDS") == json.load(open("words-data.json", encoding="utf-8")))
 
 ---
 
-## 第 9 章 新手最常踩的坑
+## 第 9 章 完整拼装：把各章拼成一个 `index.html`
+
+前面每章写的是零件，这章是**总装图**。按顺序做完，得到的就是仓库里那份 1.25 MB / 约 8300 行的成品。**本章不含部署**——双击打开、断网可用就是终点。
+
+### 9.1 文件只有四段，顺序不能乱
+
+| 段 | 内容 | 规模 |
+|---|---|---|
+| 1. `<head>` | `<meta charset="UTF-8">`、viewport meta、`<title>`、内嵌 SVG favicon 的 `<link>` | 几行 |
+| 2. `<style>` | 40 个 CSS 变量 + 14 个分区样式 + 3 个媒体查询 | 约 700 行 |
+| 3. `<body>` | 8 个区块 + 3 个浮层，共 76 个 `id`，大部分是空容器 | 约 200 行 |
+| 4. `<script>` | 4 张数据表 + 双语字典 `I18N` + 63 个函数 + 事件绑定 + 初始化 | 约 7400 行（数据占大头） |
+
+`<script>` 放 `</body>` 前；数据写在最前面，函数居中，事件绑定与初始化在最后。**不要拆成多文件**——单文件是这个项目的硬设定，断了网也能双击打开。
+
+### 9.2 从 0 到 1 的里程碑（照做即可）
+
+| 步 | 做什么 | 做完该看到什么 |
+|---|---|---|
+| 1 | 建文件夹、装 VS Code、新建 `index.html` | 空白文件 |
+| 2 | 写 `<head>` + 最小 `<body>`（第 2 章） | 一句话 + 一个段落 |
+| 3 | 写 `:root` 40 个变量、基础色与字体栈（第 3 章） | 奶油底、深色字 |
+| 4 | 写完整 `<body>` 骨架，76 个 id 一次到位（第 6 章） | 空壳，F12 能看到结构 |
+| 5 | 写 `<style>` 14 个分区（9.3 / 9.4） | 四卷版式、印章、竖排题签成形 |
+| 6 | 写 3 个媒体查询（960 / 640 / reduced-motion） | 拉窄窗口自动变列、不横向溢出 |
+| 7 | 写 `esc()` / `t()` / `safeStore` 等工具函数（第 4、7 章） | Console 无报错 |
+| 8 | 写入 4 张数据表 + `I18N` 字典（9.8） | 数据就位，页面仍空 |
+| 9 | 写 63 个函数（9.6 分模块抄写顺序） | 打开页面四卷有内容 |
+| 10 | 绑事件、写初始化顺序（7.13） | 搜索、收藏、翻页、主题全部可用 |
+| 11 | 按 9.9 功能对照表逐项点一遍 | 与成品行为一致 |
+| 12 | 按 9.10 自检 + 第 11 章验收清单 | 收工 |
+
+> 第 5 章那个迷你例子是第 2–9 步之前的「原理沙盒」：先在它上面把 `map + join + innerHTML` 跑通，再进总装，会顺很多。
+
+### 9.3 CSS 完整分区清单
+
+`<style>` 按这 14 个分区顺序写（注释标题可直接用）：
+
+`Header` → `Hero` → `武侠点缀：朱砂印 / 竖排落款 / 卷次` → `通用筛选 / 进度` → `站点导航` → `教程` → `诗词` → `笺底繁体原帖` → `每日单词` → `About` → `推荐 / 联系` → `Footer` → `Modal` → `Responsive`
+
+40 个变量分四类：
+
+| 类别 | 变量 |
+|---|---|
+| 纸墨 / 文字 | `--cream` `--cream-2` `--paper` `--ink` `--ink-soft` `--ink-faint` `--body-ink` `--line` `--header-line` |
+| 主题色 | `--pink` `--pink-soft` `--mint` `--mint-soft` `--cinnabar` `--cinnabar-soft` `--apricot` `--apricot-soft` `--lilac` `--lilac-soft` |
+| 容器 / 状态 | `--canvas-bg` `--art-bg` `--glass` `--glass-solid` `--overlay` `--input-bg` `--input-border` `--letter-bg` `--letter-border` `--decor-blob` `--poem-wm` `--ok` `--bad` `--btn-bg` `--btn-fg` `--shadow` `--shadow-sm` |
+| 尺寸 | `--maxw` `--radius-sm` `--chip-h` `--chip-gap` |
+
+深浅主题靠 `[data-theme="dark"]` 覆盖同名变量，组件里只写 `var(--xxx)`。3 个媒体查询：`max-width:960px`（导航折起、三列诗/词列表、输入框 16px + `transform:scale(.78)`）、`max-width:640px`（间距、字号、单列）、`prefers-reduced-motion:reduce`（关动画）。
+
+### 9.4 视觉体系：武侠风落在哪几行 CSS
+
+| 元素 | 关键字 | 要点 |
+|---|---|---|
+| 朱砂印章 | `.hero-seal` | 朱砂底、反白字，`960px` 以下缩小位移 |
+| 竖排题签 / 卷次 | `.eyebrow::after`、`.v-sign` | 中文「卷一…卷六」/ 英文 `VOL. I…VI` 两套规则必须一起改；`.v-sign` 窄屏隐藏 |
+| 纸纹与玻璃 | `--glass` / `--cream-2` / 背景色块 | 吸顶栏半透明、卡片纸底 |
+| 诗笺水印 | `.poem-watermark` / `.wm-col` | 繁体原帖竖排，左右各两句，`font-family` 以行楷 / 隶书 / 楷体回退，字号由 `alignWatermark()` 实测 |
+| 水印四句错落 | `.wm-col span` | 位移挂在 `span`：第 1 句 `-16px`（最高）、第 3 句 `-6px`、第 2 句 `+4px`、第 4 句 `+16px`（最低）；**不是逐级下降**，第 3 句介于 1、2 之间，提示从右往左读。列本身只保留 `rotate(-5deg)` |
+| 诗序 | `.poem-preface` | 不透明 `--paper` 纸底压住水印保可读 |
+| 内嵌图标 | `data:image/svg+xml` | 米白圆角底 + 薄荷屋顶 + 深灰墙体 + 朱砂小门 |
+
+### 9.5 HTML 完整结构：76 个 id 分组
+
+| 组 | id |
+|---|---|
+| 全局 / 头 | `nav` `menu-btn` `theme-btn` `lang-zh` `lang-en` `reader-progress` `reader-progress-fill` |
+| 搜索 | `search-input` `search-clear` `search-results` |
+| 卷一 | `site-filters` `site-grid` `site-pager` |
+| 卷二 | `tut-filters` `tut-grid` `tut-pager` |
+| 卷三 | `poem-filters` `poem-stage` `poem-watermark` `poem-preface` `poem-lines` `poem-note` `poem-title` `poem-author` `poem-today` `poem-count` `poem-prev` `poem-next` `poem-random` `poem-save` `poem-render` `poem-list` |
+| 卷四 | `word-filters` `word-stage` `word-set` `word-today` `word-count` `word-prev` `word-next` `word-random` `word-list` |
+| 关于 / 联系 | `progress-fill` `progress-text` `suggest-form` `suggest-input` `form-msg` |
+| 详情弹层 | `modal` `modal-card` `modal-close` `modal-save` `modal-badge` `modal-date` `modal-title` `modal-host` `modal-body` `modal-source` `modal-visit` `modal-end` |
+| 指浪弹卡 | `pick-modal` `pick-card` `pick-close` `pick-badge` `pick-title` `pick-host` `pick-body` `pick-go` `pick-reroll` `pick-skip` `pick-end` |
+
+### 9.6 JS 完整清单：63 个函数按模块写
+
+| 模块 | 函数 |
+|---|---|
+| 工具 | `t` `esc` `safeStore` `readStore` `saveIds` `loadIds` `hay` `docBlocks` |
+| 主题 / 语言 | `applyTheme` `syncThemeLabel` `setLang` |
+| 收藏 / 进度 | `toggle` `savedSet` `saveKey` `bmLabel` `toggleBookmarkByData` `syncBookmarkUI` `syncModalSave` `updateProgress` |
+| 日期 | `dayNumber` `todayPoemIndex` `todayWordIndex` `todayLabel` |
+| 分页 | `gridCols` `pageSize` `reflowPages` `renderPager` |
+| 卷一 / 卷二 | `renderSiteFilters` `renderSites` `renderTutFilters` `renderTuts` `bindCards` |
+| 卷三 | `poemPool` `renderPoemFilters` `renderPoem` `alignWatermark` `stepPoem` |
+| 卷四 | `wordPool` `renderWordFilters` `wordGroup` `fitWordTerms` `wordItemHTML` `renderWord` `showWord` `stepWord` |
+| 弹层 | `siteGuideHTML` `poemModalHTML` `fillModal` `openModal` `closeModal` `flashEl` `viewSource` |
+| 搜索 | `searchHay` `runSearch` `gotoHit` `highlightTextNodes` |
+| 指浪 | `randomSite` `fillPick` `openPick` `closePick` |
+| 导航 / 手势 | `jumpToContent` `heroJump` `enableVGesture` |
+
+写的时候按「工具 → 状态 → 渲染 → 事件」的顺序，函数之间只依赖前面已定义的名字，就不会出现 `undefined`。
+
+### 9.7 状态、常量与事件
+
+| 类别 | 值 |
+|---|---|
+| 常量 | `WORDS_PER_DAY = 3`、`ROWS_PER_PAGE = 4`（渡浪诀）、`SITE_ROWS_PER_PAGE = 6`（指浪诀）、`TUT_CATS`、`WORD_CATS`、`MONTHS_EN` |
+| 分类 / 页码状态 | `siteCat` `tutCat` `poemCat` `wordCat`、`sitePage` `tutPage`、`siteAnchor` `tutAnchor` `wordAnchor`、`lastSiteSize` `lastTutSize` |
+| 当日标记 | `poemIsToday` `wordIsToday` `currentPoem` `lastDayNumber` `lastPoemObj` |
+| 弹层 / 搜索状态 | `modalKind` `modalId` `pickSite` `searchHits` |
+| 收藏集合 | `savedSites` `savedTuts` `savedPoems` `savedWords` `readTuts`（5 组 `Set`） |
+| 其他 | `lang` `reflowTimer` `io`（IntersectionObserver） |
+
+50 处 `addEventListener` 分散在：全局（菜单 / 主题 / 语言 / 搜索输入 / resize / 点击空白 / 键盘）、各卷渲染函数内（动态生成的卡片、chips、翻页按钮每次重建后重绑）、弹层与手势。动态元素用「重建后重新绑定」，或用 `document` 级委托（`focusout` 就是）。
+
+### 9.8 数据与语料的完整准备
+
+| 数据 | 量 | 从哪来 |
+|---|---|---|
+| `SITES` | 586 | 旧导航站 `bookmarks.json` 迁入，中英介绍逐条撰写；原 20 个中文分类映射为英文 slug，字典 `cat.<slug>` 中英各一条 |
+| `TUTS` | 6 | 手写，偏前端 / 静态站点，含 `body[]` 段落与示例代码 |
+| `POEMS` | 1000 | 《全唐诗》绝句，含繁体原帖字段与部分解读 |
+| `WORDS` | 4352 | CodeVocab 三份词表去重合并，详见附录许可 |
+
+`I18N.zh` / `I18N.en` 各 **163 个键**，必须成对；页面用 `data-i18n` / `data-i18n-ph` / `data-i18n-tip` 三种写法引用，`t()` 缺键时原样显示键名便于查漏。`poems-data.json` / `words-data.json` 是内嵌数组的**编辑与校验副本**，页面不读它们，改诗改词要两份同步（比对脚本见第 8 章）。
+
+### 9.9 功能 → 实现 → 验收 对照表
+
+| 功能 | 实现关键字 | 怎么验 |
+|---|---|---|
+| 四卷内容展示 | `renderSites` / `renderTuts` / `renderPoem` / `renderWord` | 打开页面四卷都有内容 |
+| 分类筛选 / 收藏 / 已读 | `renderSiteFilters` / `toggleBookmarkByData` / `updateProgress` | 切分类、收藏后刷新仍在 |
+| 分页 + 指定页跳转 | `pageSize` / `renderPager` / `reflowPages` | 窄到两列出现第 2 页，输页码直达 |
+| 中英双语 | `I18N` / `setLang` / `data-i18n` | 切 EN 无键名残留 |
+| 深浅主题 | `applyTheme` / `[data-theme="dark"]` | 两套配色都正常、刷新记忆 |
+| 全局搜索 + 高亮 + 落地 | `runSearch` / `highlightTextNodes` / `gotoHit` | 搜中文诗显示中文题，点结果落到条目 |
+| 详情弹层 / 定位原文 | `openModal` / `viewSource` | 三类弹层都能关窗并滚到条目 |
+| 指浪随机一站 | `openPick` / `randomSite` | 先弹介绍卡，由访问者决定去不去 |
+| 每日一首 / 每日三词 | `dayNumber` / `todayPoemIndex` / `todayWordIndex` | 刷新不变、跨天自动换 |
+| Hero 统计锚点 | `jumpToContent` / `heroJump` | 点数字直达内容区、卷标题不露 |
+| 诗笺水印 / 长词整词缩放 | `alignWatermark` / `fitWordTerms` | 多个宽度下水印不压正文、长词不拆行 |
+| 手机 V 手势 | `enableVGesture` | 空白处画 V 唤起指浪，普通滚动不误触 |
+| 吸顶导航 / 阅读进度 | `.site-header` / `updateProgress` | 滚动时进度条跟着走 |
+| 零外部请求 | 全文件 | F12 Network 只有 `index.html` 本身 |
+
+### 9.10 组装自检
+
+- [ ] `<head>` 里 viewport meta 是 `width=device-width, initial-scale=1.0`，没有 `maximum-scale` / `user-scalable`
+- [ ] `<style>` 是一个块、`<script>` 是一个块、都在 `index.html` 里
+- [ ] F12 Console 无红字；Network 面板没有第二条例外请求
+- [ ] `I18N.zh` 与 `I18N.en` 键数相同（163）
+- [ ] 四张数据表与两份 JSON 副本一致（第 8 章脚本）
+- [ ] 76 个 id 无重复；`#` 锚点都能跳到
+- [ ] 325–640px 各档宽度不横向溢出；输入框聚焦不放大
+- [ ] `prefers-reduced-motion` 开启时动画关闭
+
+---
+
+## 第 10 章 新手最常踩的坑
 
 | 现象 | 原因 | 怎么办 |
 |---|---|---|
@@ -572,7 +793,7 @@ print(arr("WORDS") == json.load(open("words-data.json", encoding="utf-8")))
 
 ---
 
-## 第 10 章 验收：怎么知道自己写对了
+## 第 11 章 验收：怎么知道自己写对了
 
 按顺序勾一遍：
 
@@ -585,6 +806,13 @@ print(arr("WORDS") == json.load(open("words-data.json", encoding="utf-8")))
 - [ ] 收藏一个条目、刷新页面，收藏还在
 - [ ] 搜索一个关键词，下拉有结果、点进去能落到对应内容
 - [ ] 数据多到一屏放不下时，翻页 / 输入页码都能跳
+- [ ] 卷三每日一首、卷四每日三词，刷新不变、手动翻过也不会被自动覆盖
+- [ ] 点站点卡片开介绍弹层、点站名或网址才直接跳官网；弹层「定位原文」能滚到条目并高亮
+- [ ] 「指浪」弹卡给的是介绍卡而非直接跳外站；四个 Hero 统计数点一下直达内容区
+- [ ] 中文搜诗默认中文题，只有命中英文题名才显示英文
+- [ ] 诗笺水印左右错落不压正文；拉宽 / 缩窄窗口时长单词仍整词一行
+- [ ] 手机在空白处画 V 能唤起指浪，普通滚动 / 对勾不误触
+- [ ] F12 Network 里除 `index.html` 本身没有别的请求；`I18N.zh` / `en` 键数相同
 - [ ] 手机上点输入框不会整页放大不缩回
 
 想再稳一点，可以用一行命令检查 JS 语法（需要装 Node.js，可选）：
@@ -597,7 +825,7 @@ node --check _check.js
 
 ---
 
-## 第 11 章 学完这些，下一步
+## 第 12 章 学完这些，下一步
 
 你已经走完了最难的一段：从空文件夹到一个真的能用的网站。之后想继续深入，可以顺着这些方向：
 
