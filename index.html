@@ -528,11 +528,13 @@ mark.hit-hl{
 .form input::placeholder{ color:var(--ink-faint); }
 .form input:focus{ box-shadow:0 0 0 3px rgba(246,198,216,.6); }
 /* iOS Safari：输入框字号 <16px 时聚焦会自动放大 viewport，失焦后常不缩回。
-   与 .search-box input 一致，小屏统一 16px；页码框去掉 number 原生外观并给足宽度容 placeholder。
+   与 .search-box input 一致，小屏统一 16px 满足判定；再用 zoom 把视觉缩回原来的小尺寸
+   （zoom 只缩放渲染，不改变 computed font-size，所以防放大仍然有效）。
    放在两条基础规则之后，避免被同特异性的 font-size 覆盖。 */
 @media (max-width:960px){
   .pg-input, .form input{ font-size:16px; }
-  .pg-input{ width:64px; -webkit-appearance:none; appearance:none; }
+  .pg-input{ width:64px; zoom:.78; -webkit-appearance:none; appearance:none; }
+  .form input{ zoom:.875; }
 }
 .form .btn{ background:var(--btn-bg); color:var(--btn-fg); }
 .form-hint{ margin-top:14px !important; font-size:12px !important; color:var(--ink-faint) !important; }
