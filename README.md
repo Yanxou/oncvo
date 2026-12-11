@@ -562,8 +562,8 @@ print(arr("WORDS") == json.load(open("words-data.json", encoding="utf-8")))
 | 中文变成乱码 | 文件不是 UTF-8，或少了 `<meta charset="UTF-8">` | VS Code 右下角选 UTF-8，检查 meta |
 | 代码突然全失效、Console 一片红 | 少了括号 / 引号，或用了中文标点 `，` `"` | 看 Console 报的第几行；代码里只用英文半角符号 |
 | 双击打开是记事本 | 扩展名被隐藏，实际是 `index.html.txt` | 打开「文件扩展名」显示，重命名 |
-| 手机上整页被缩小 / 输入框一点就放大还不缩回 | 少了 viewport meta；**iOS Safari 输入框字号 <16px 时聚焦会自动放大，失焦后常不缩回** | 加 viewport meta；**别为这个去改输入框字号**——放大到 16px 会让框和数字变大，用 `zoom` 缩回视觉又会让 iOS 的 16px 判定失效、重新放大。本项目保持 `.pg-input` 12.5px 原样，改由 JS 在 `focusin` 时临时给 viewport 加 `maximum-scale=1` 阻止聚焦放大，`focusout` / 点空白处移除限制并用 `visualViewport` 实测，残留 >1 就强制拉回 1:1 |
-| CSS 写了却没生效 | **同特异性的规则，后面的覆盖前面的** | 把新规则放到基础规则之后，或提高选择器精确度。本项目 640px 断点里的 `.pg-input{ width:50px }` 就是靠写在后面覆盖基础的 56px |
+| 手机上整页被缩小 / 输入框一点就放大还不缩回 | 少了 viewport meta；**iOS Safari 输入框 computed `font-size` <16px 时聚焦会自动放大，失焦后常不缩回** | 加 viewport meta；**根治办法就是让输入框计算字号 ≥16px**（iOS 只认这个值，桌面 DevTools 的手机模拟不触发，必须真机验）。想保住小巧视觉，用 `transform:scale()` 只缩渲染——**它不改变计算字号；`zoom` 会**，用 zoom 等于把判定值又降回 12.5px。也别指望 JS 改 viewport：放大发生在 `focus` 事件之前，新版 iOS 还会拦截异步改 meta。本项目在 960px 断点里给 `.pg-input` 设 16px + `transform:scale(.78)`，布局宽放大到 64px 再用负 margin 抵消偏移，视觉回到 12.5px / 50px |
+| CSS 写了却没生效 | **同特异性的规则，后面的覆盖前面的** | 把新规则放到基础规则之后，或提高选择器精确度。本项目 960px 断点里的 16px 规则就特意放在 `.form input{ font-size:14px }` 之后 |
 | 手机出现横向滚动条 | 某列宽写死、容器装不下 | 用 `auto-fill + minmax(min(100%,150px),1fr)` 让列数自适应 |
 | 拼数据进页面后结构错乱 | 内容里有 `<` `&` 未转义 | 统一走 `esc()` |
 | 页面一片空白但 Console 没报错 | JS 在元素加载前就执行了 | `<script>` 放 `</body>` 前，或等 `DOMContentLoaded` |

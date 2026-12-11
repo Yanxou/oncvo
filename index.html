@@ -527,6 +527,17 @@ mark.hit-hl{
 }
 .form input::placeholder{ color:var(--ink-faint); }
 .form input:focus{ box-shadow:0 0 0 3px rgba(246,198,216,.6); }
+/* iOS Safari 的聚焦自动缩放只看输入框 computed font-size：<16px 就整页放大，失焦常不缩回。
+   保留 16px 满足判定，用 transform:scale() 把视觉缩回原尺寸
+   （transform 不改变计算字号；zoom 会改，等于把判定值又降回 12.5px，所以不能用 zoom）。
+   布局宽放大到 64px 再用负 margin 抵消缩放造成的偏移，页码条不会留白。 */
+@media (max-width:960px){
+  .pg-input, .form input{ font-size:16px; }
+  .pg-input{
+    width:64px; transform:scale(.78); transform-origin:center center; margin:-5px -7px;
+    -webkit-appearance:none; appearance:none;
+  }
+}
 .form .btn{ background:var(--btn-bg); color:var(--btn-fg); }
 .form-hint{ margin-top:14px !important; font-size:12px !important; color:var(--ink-faint) !important; }
 .form-msg{ min-height:22px; margin-top:12px !important; font-size:13px !important; font-weight:600; }
@@ -672,7 +683,7 @@ footer{ border-top:1px solid var(--line); padding:44px 0 34px; }
   .word-item{ border-left:0; border-top:1px solid var(--line); padding:14px 2px 6px; }
   .word-item:first-child{ border-top:0; }
   .pg-stat{ width:100%; text-align:center; margin-left:0; }
-  .pg-input{ width:50px; }
+  .pg-input{ width:64px; }
   .form{ flex-direction:column; }
   .form .btn{ width:100%; }
   .sticky-note{ right:-6px; bottom:-16px; padding:10px 13px; max-width:170px; }
@@ -8045,43 +8056,9 @@ searchClear.addEventListener("click", () => { searchInput.value = ""; runSearch(
 document.addEventListener("click", e => {
   if(!e.target.closest(".search-wrap")) searchResults.classList.remove("show");
 });
-/* iOS Safari 输入框字号 <16px 时聚焦会自动放大 viewport，且失焦后常不缩回。
-   不动 CSS 字号（保持原有观感），改由 JS 处理，覆盖搜索框、动态生成的页码框、推荐表单等所有输入框：
-   1) focusin 时临时给 viewport 加 maximum-scale=1，让 Safari 不做聚焦放大；
-   2) focusout / 点空白处时移除限制，再用 visualViewport 实测，若仍 >1 就强制拉回 1:1。
-   只在「确实有输入框参与」时动作，不干扰用户自己捏合缩放。 */
-(function(){
-  const meta = document.querySelector('meta[name="viewport"]');
-  if(!meta) return;
-  const base = meta.content;
-  const lockedContent = base + ", maximum-scale=1";
-  const isInput = el => el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA");
-  let zoomTimer = null, locked = false;
-  const unlock = () => {
-    clearTimeout(zoomTimer);
-    zoomTimer = setTimeout(() => {
-      meta.setAttribute("content", base);
-      locked = false;
-      /* meta 生效是异步的，等一拍再量；仍放大就再锁一次强制回到 1:1 */
-      setTimeout(() => {
-        const vv = window.visualViewport;
-        if(vv && vv.scale > 1.01){
-          meta.setAttribute("content", lockedContent);
-          setTimeout(() => meta.setAttribute("content", base), 120);
-        }
-      }, 240);
-    }, 200);
-  };
-  document.addEventListener("focusin", e => {
-    if(!isInput(e.target)) return;
-    clearTimeout(zoomTimer);
-    meta.setAttribute("content", lockedContent);
-    locked = true;
-  });
-  /* blur 不冒泡，用 focusout 委托；click 兜底 iOS 上焦点行为异常、focusout 没来的情况 */
-  document.addEventListener("focusout", e => { if(isInput(e.target) && locked) unlock(); });
-  document.addEventListener("click", e => { if(locked && !isInput(e.target)) unlock(); });
-})();
+/* iOS Safari 的聚焦自动缩放不在这里处理：放大发生在 focus 事件之前，JS 改 viewport 已来不及
+   （新版 iOS 也会拦截异步修改 meta）。唯一可靠的解法是输入框 computed font-size >= 16px，
+   见 .form input:focus 之后那条 960px 媒体查询：16px 满足判定，transform:scale() 缩回视觉。 */
 
 /* ============================================================
    9. 主题 / 语言 / 表单 / 菜单 / 滚动
