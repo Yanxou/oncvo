@@ -527,6 +527,13 @@ mark.hit-hl{
 }
 .form input::placeholder{ color:var(--ink-faint); }
 .form input:focus{ box-shadow:0 0 0 3px rgba(246,198,216,.6); }
+/* iOS Safari：输入框字号 <16px 时聚焦会自动放大 viewport，失焦后常不缩回。
+   与 .search-box input 一致，小屏统一 16px；页码框去掉 number 原生外观并给足宽度容 placeholder。
+   放在两条基础规则之后，避免被同特异性的 font-size 覆盖。 */
+@media (max-width:960px){
+  .pg-input, .form input{ font-size:16px; }
+  .pg-input{ width:64px; -webkit-appearance:none; appearance:none; }
+}
 .form .btn{ background:var(--btn-bg); color:var(--btn-fg); }
 .form-hint{ margin-top:14px !important; font-size:12px !important; color:var(--ink-faint) !important; }
 .form-msg{ min-height:22px; margin-top:12px !important; font-size:13px !important; font-weight:600; }
@@ -672,7 +679,7 @@ footer{ border-top:1px solid var(--line); padding:44px 0 34px; }
   .word-item{ border-left:0; border-top:1px solid var(--line); padding:14px 2px 6px; }
   .word-item:first-child{ border-top:0; }
   .pg-stat{ width:100%; text-align:center; margin-left:0; }
-  .pg-input{ width:50px; }
+  .pg-input{ width:64px; }
   .form{ flex-direction:column; }
   .form .btn{ width:100%; }
   .sticky-note{ right:-6px; bottom:-16px; padding:10px 13px; max-width:170px; }
@@ -7418,6 +7425,8 @@ function renderPager(kind, total, page, pages){
     const n = parseInt(raw, 10);
     if(!Number.isFinite(n)) return false;
     const target = Math.min(Math.max(1, n), pages);
+    /* 跳转会重建页码条、移除当前输入框；先显式失焦收键盘并触发 focusout 的缩放复位 */
+    if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
     if(kind === "site"){ sitePage = target; renderSites(); }
     else { tutPage = target; renderTuts(); }
     scrollTop();
@@ -8045,7 +8054,8 @@ document.addEventListener("click", e => {
 });
 /* iOS Safari 聚焦输入框时会临时放大 viewport，失焦后偶尔不缩回。
    用 visualViewport 实测缩放：输入结束后若仍 >1，把页面拉回 1:1。
-   只在确实放大时动，避免干扰用户自己捏合缩放。 */
+   只在确实放大时动，避免干扰用户自己捏合缩放。
+   用 document 级 focusout 委托（blur 不冒泡），覆盖搜索框、动态生成的页码输入框、推荐表单等所有输入框。 */
 if(window.visualViewport){
   let zoomTimer = null;
   const restoreZoom = () => {
@@ -8059,7 +8069,10 @@ if(window.visualViewport){
       }
     }, 240);
   };
-  searchInput.addEventListener("blur", restoreZoom);
+  document.addEventListener("focusout", e => {
+    const tag = e.target && e.target.tagName;
+    if(tag === "INPUT" || tag === "TEXTAREA") restoreZoom();
+  });
 }
 
 /* ============================================================
